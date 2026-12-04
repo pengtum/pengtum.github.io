@@ -1,0 +1,168 @@
+source,y,label,family,group_label,share,datasets,pairs,gap,direct
+corpus,Ozone,Ozone Annual Mean,Environment,Air quality,0.8907356,12,1092,3.48,False
+corpus,PM25,PM2.5 Annual Mean,Environment,Air quality,0.7596668,12,120,2.19,False
+corpus,AnnMaxTemp,Max Temperature,Environment,Climate,0.9822625,9,1800,19.2,False
+corpus,AnnMeanTemp,Mean Temperature,Environment,Climate,0.9831319,10,2000,21.2,False
+corpus,AnnMinTemp,Min Temperature,Environment,Climate,0.9828131,9,1800,20.2,False
+corpus,AnnPrecip,Annual Precipitation,Environment,Climate,0.9835467,11,2200,22.2,False
+corpus,CoolingDegreeDays,Cooling Degree Days,Environment,Climate,0.9776952,9,1800,17,False
+corpus,HeatingDegreeDays,Heating Degree Days,Environment,Climate,0.9859805,9,1800,24.1,False
+corpus,CropDamage,Crop Damage,Hazard,Hazard,0.8042734,10,1930,3.11,False
+corpus,FloodCount,Flood Count,Hazard,Hazard,0.6304077,11,2122,1.98,False
+corpus,HailCount,Hail Count,Hazard,Hazard,0.7604727,10,1930,3.36,False
+corpus,PropertyDamage,Property Damage,Hazard,Hazard,0.7210857,12,2322,3.22,False
+corpus,TornadoCount,Tornado Count,Hazard,Hazard,0.6226744,12,2322,1.37,False
+corpus,TotalStormCount,Total Storm Count,Hazard,Hazard,0.637604,11,2130,2.37,False
+corpus,WindStormCount,Wind Storm Count,Hazard,Hazard,0.6458085,10,1930,1.96,False
+corpus,ARTHRITIS,Arthritis,Health,Health (PLACES),0.8184126,15,3000,5.48,False
+corpus,BPHIGH,High Blood Pressure,Health,Health (PLACES),0.8860051,15,3000,7.08,False
+corpus,BPMED,BP Medication,Health,Health (PLACES),0.959744,13,2600,13.3,False
+corpus,CANCER,Cancer,Health,Health (PLACES),0.7331765,16,3200,4.24,False
+corpus,CASTHMA,Asthma,Health,Health (PLACES),0.8861064,14,2800,7.25,False
+corpus,CHD,Coronary Heart Disease,Health,Health (PLACES),0.6780404,16,3200,3.32,False
+corpus,CHOLSCREEN,Cholesterol Screening,Health,Health (PLACES),0.9497995,13,2600,13.5,False
+corpus,COGNITION,Cognitive Disability,Health,Health (PLACES),0.8534066,13,2600,5.36,False
+corpus,COLON_SCREEN,Colorectal Screening,Health,Health (PLACES),0.8224998,13,2600,3.61,False
+corpus,COPD,COPD Prevalence,Health,Health (PLACES),0.7675609,16,3200,4.59,False
+corpus,DEPRESSION,Depression,Health,Health (PLACES),0.9026111,14,2800,8.61,False
+corpus,DIABETES,Diabetes,Health,Health (PLACES),0.8007602,16,3200,4.57,False
+corpus,DISABILITY,Any Disability,Health,Health (PLACES),0.8428044,14,2800,5.35,False
+corpus,FOODSTAMP,Food Stamps,Health,Health (PLACES),0.8306873,14,2800,4.59,False
+corpus,GHLTH,Poor Health Status,Health,Health (PLACES),0.6919893,13,2600,3.14,False
+corpus,HEARING,Hearing Disability,Health,Health (PLACES),0.8679498,13,2600,6.04,False
+corpus,HIGHCHOL,High Cholesterol,Health,Health (PLACES),0.9156091,14,2800,8.23,False
+corpus,LONELINESS,Loneliness,Health,Health (PLACES),0.820493,15,3000,3.94,False
+corpus,MAMMOUSE,Mammography Use,Health,Health (PLACES),0.8180988,13,2600,2.93,False
+corpus,MHLTH,Mental Distress,Health,Health (PLACES),0.8229438,12,2400,4.93,False
+corpus,MOBILITY,Mobility Disability,Health,Health (PLACES),0.7616347,13,2600,3.37,False
+corpus,OBESITY,Obesity,Health,Health (PLACES),0.7016411,13,2600,2.32,False
+corpus,PHLTH,Physical Distress,Health,Health (PLACES),0.7664103,13,2600,3.34,False
+corpus,SELFCARE,Self-care Disability,Health,Health (PLACES),0.674426,13,2600,2.08,False
+corpus,STROKE,Stroke,Health,Health (PLACES),0.6808084,16,3200,2.99,False
+corpus,TEETHLOST,All Teeth Lost,Health,Health (PLACES),0.5744781,14,2800,1.53,False
+corpus,VISION,Vision Disability,Health,Health (PLACES),0.7147619,13,2600,2.35,False
+corpus,BlackPct,% Black,Social,Other social,0.7693288,7,1340,3.03,False
+corpus,ForeignBornPct,% Foreign Born,Social,Other social,0.642446,9,1730,2.27,False
+corpus,HispanicPct,% Hispanic,Social,Other social,0.7844711,7,1340,2.83,False
+corpus,MedianAge,Median Age,Social,Other social,0.6016914,8,1550,1.86,False
+corpus,PopulationDensity,Log Population,Social,Other social,0.7278359,3,590,2.67,False
+corpus,SingleMomPct,% Single Mother HH,Social,Other social,0.6954989,7,1340,2.09,False
+corpus,Under18Pct,% Under 18,Social,Other social,0.6107427,8,1530,2.08,False
+corpus,Voting,the percentage of people who voted for the Democratic Party,Social,Other social,0.7651883,1,528,5.01,False
+corpus,WhitePct,% White,Social,Other social,0.7074762,7,1340,2.88,False
+corpus,AgForestFish_employment,"Agriculture, forestry, fishing, hunting: employment",Social,Socioeconomic,0.672387,5,950,2.67,False
+corpus,AgForestFish_wage,"Agriculture, forestry, fishing, hunting: average annual pay",Social,Socioeconomic,0.59785,4,760,1.74,False
+corpus,AnnualEmployment,Annual Employment,Social,Socioeconomic,0.5435981,1,190,0.71,False
+corpus,AvgAnnualPay,Avg Annual Pay,Social,Socioeconomic,0.5301802,1,190,1.77,False
+corpus,BachelorRate,% Bachelor's Degree,Social,Socioeconomic,0.5637315,7,1350,2.03,False
+corpus,ChildPoverty,Child Poverty Rate,Social,Socioeconomic,0.4928191,1,190,1.12,False
+corpus,Construction_employment,Construction: employment,Social,Socioeconomic,0.5462046,5,950,0.73,False
+corpus,Construction_wage,Construction: average annual pay,Social,Socioeconomic,0.5522524,4,760,1.62,False
+corpus,DoctoratePct,% Doctorate,Social,Socioeconomic,0.5223041,8,1530,1.8,False
+corpus,GiniIndex,Gini Index,Social,Socioeconomic,0.5324016,10,1910,1.36,False
+corpus,HSRate,% HS Diploma,Social,Socioeconomic,0.6860283,8,1530,2,False
+corpus,HomeValue,Median Home Value,Social,Socioeconomic,0.7967928,9,1740,3.78,False
+corpus,LaborForceRate,Labor Force Rate,Social,Socioeconomic,0.7079088,8,1530,2.53,False
+corpus,LessHSPct,% Less than HS,Social,Socioeconomic,0.650043,8,1530,2.11,False
+corpus,Manufacturing31_employment,Manufacturing (NAICS 31): employment,Social,Socioeconomic,0.5821527,4,760,1,False
+corpus,Manufacturing31_wage,Manufacturing (NAICS 31): average annual pay,Social,Socioeconomic,0.5872682,4,760,1.47,False
+corpus,Manufacturing32_employment,Manufacturing (NAICS 32): employment,Social,Socioeconomic,0.5660719,5,950,0.81,False
+corpus,Manufacturing32_wage,Manufacturing (NAICS 32): average annual pay,Social,Socioeconomic,0.5940479,4,760,1.47,False
+corpus,MeanCommute,Mean Commute,Social,Socioeconomic,0.7023611,9,1800,1.95,False
+corpus,MedianIncome,Median HH Income,Social,Socioeconomic,0.6475481,7,1350,2.41,False
+corpus,MedianRent,Median Gross Rent,Social,Socioeconomic,0.7350239,9,1720,2.78,False
+corpus,MedianRooms,Median Rooms,Social,Socioeconomic,0.6623235,8,1530,2.26,False
+corpus,MedianYearBuilt,Median Year Built,Social,Socioeconomic,0.7968414,9,1720,2.95,False
+corpus,Mining_employment,"Mining, quarrying, oil and gas: employment",Social,Socioeconomic,0.5598856,5,950,0.72,False
+corpus,Mining_wage,"Mining, quarrying, oil and gas: average annual pay",Social,Socioeconomic,0.5231706,4,760,1.45,False
+corpus,NoHealthInsurance,% Uninsured,Social,Socioeconomic,0.495379,1,190,1.46,False
+corpus,OwnershipRate,Ownership Rate,Social,Socioeconomic,0.5788323,16,3080,1.61,False
+corpus,PerCapitaIncome,Per Capita Income,Social,Socioeconomic,0.6453603,9,1720,2.68,False
+corpus,PovertyRate,Poverty Rate,Social,Socioeconomic,0.6114239,7,1360,1.73,False
+corpus,PublicAssistPct,% Public Assistance,Social,Socioeconomic,0.6407453,8,1530,1.94,False
+corpus,RentBurden,Rent Burden,Social,Socioeconomic,0.5973479,7,1330,1.6,False
+corpus,RetireIncomePct,% Retirement Income,Social,Socioeconomic,0.6400135,8,1530,1.89,False
+corpus,SSIncomePct,% Social Security,Social,Socioeconomic,0.6389519,8,1530,2.2,False
+corpus,TransitShare,% Public Transit,Social,Socioeconomic,0.6358018,12,2300,2.28,False
+corpus,UnemploymentRate,Unemployment Rate,Social,Socioeconomic,0.6123635,10,1930,1.65,False
+corpus,Utilities_employment,Utilities: employment,Social,Socioeconomic,0.6224446,4,760,2.01,False
+corpus,Utilities_wage,Utilities: average annual pay,Social,Socioeconomic,0.5598825,4,760,1.52,False
+corpus,VacancyRate,Vacancy Rate,Social,Socioeconomic,0.6080092,9,1720,1.96,False
+corpus,WFHShare,% Work From Home,Social,Socioeconomic,0.6377181,7,1330,2.15,False
+corpus,Elevation,Elevation,Environment,Elevation,0.9593706,11,2112,10,False
+gee,AOD,Aerosol optical depth at 550 nm (MODIS MAIAC),Environment,Air,0.9314154,9,1800,10.1,False
+gee,AerosolIndex,UV absorbing aerosol index (Sentinel-5P),Environment,Air,0.9704785,9,1800,19.3,False
+gee,COCol,CO column (Sentinel-5P),Environment,Air,0.9743103,9,1800,27.6,False
+gee,HCHOTrop,Tropospheric formaldehyde column (Sentinel-5P),Environment,Air,0.996081,9,1800,17.9,False
+gee,NO2Trop,Tropospheric NO2 column (Sentinel-5P),Environment,Air,0.9881494,9,1800,8.99,False
+gee,O3Col,O3 column (Sentinel-5P),Environment,Air,0.9898208,9,1800,53.1,False
+gee,SO2Col,SO2 column (Sentinel-5P),Environment,Air,0.9906045,9,1800,9.49,False
+gee,AETTerra,Actual evapotranspiration,Environment,Climate,0.9880203,8,1600,49.1,False
+gee,CWDTerra,Climatic water deficit,Environment,Climate,0.971943,8,1600,12.5,False
+gee,DewpointPRISM,Mean dew point temperature,Environment,Climate,0.9835958,8,1600,43,False
+gee,LSTDay,Daytime land surface temperature,Environment,Climate,0.9693626,8,1600,25.1,False
+gee,LSTNight,Night-time land surface temperature,Environment,Climate,0.9800574,8,1600,33.7,False
+gee,PDSITerra,Palmer drought severity index,Environment,Climate,0.9608477,8,1600,13.3,False
+gee,PETTerra,Reference evapotranspiration,Environment,Climate,0.9733969,8,1600,28.9,False
+gee,PrecipPRISM,Annual precipitation,Environment,Climate,0.9833888,8,1600,32.5,False
+gee,PseasonPRISM,Precipitation seasonality: CV of the 12 monthly means,Environment,Climate,0.9595917,8,1600,13.1,False
+gee,RunoffTerra,Runoff,Environment,Climate,0.9628219,8,1600,14.5,False
+gee,SWETerra,Snow water equivalent,Environment,Climate,0.9622279,8,1403,19.4,False
+gee,SoilMoistTerra,Soil moisture (water balance model),Environment,Climate,0.9404255,8,1600,10.2,False
+gee,SradTerra,Downward shortwave radiation at the surface,Environment,Climate,0.9868183,8,1600,46.1,False
+gee,TmeanPRISM,Mean air temperature,Environment,Climate,0.9809572,8,1600,30.2,False
+gee,TrangePRISM,Mean daily temperature range (tmax - tmin),Environment,Climate,0.8983753,8,1600,7.72,False
+gee,TseasonPRISM,Temperature seasonality: SD of the 12 monthly means,Environment,Climate,0.9808511,8,1600,27.8,False
+gee,VPDmaxPRISM,Mean daily maximum vapour pressure deficit,Environment,Climate,0.968645,8,1600,16.7,False
+gee,WindTerra,Wind speed at 10 m,Environment,Climate,0.9181545,8,1600,7.04,False
+gee,CropFrac,Cultivated crops (NLCD 82),Environment,Land cover,0.709666,8,1600,3.41,False
+gee,DevelopedFrac,Developed land (NLCD 21-24),Environment,Land cover,0.5708786,8,1600,3.08,False
+gee,ForestFrac,Forest (NLCD 41-43),Environment,Land cover,0.8287634,8,1600,5.33,False
+gee,ForestLossFrac,Share of the county with forest loss 2001 onward (Hansen),Environment,Land cover,0.8770437,8,1600,5.64,False
+gee,Impervious,Impervious surface,Environment,Land cover,0.5716743,8,1600,3.4,False
+gee,PastureFrac,Pasture and hay (NLCD 81),Environment,Land cover,0.7377658,8,1600,3.64,False
+gee,ShrubGrassFrac,Shrub and grassland (NLCD 52 71),Environment,Land cover,0.9310943,8,1600,5.86,False
+gee,TreeCover2000,Tree canopy cover in 2000 (Hansen),Environment,Land cover,0.8765891,8,1600,6.81,False
+gee,WaterFrac,Open water (NLCD 11),Environment,Land cover,0.498196,8,1600,2.03,False
+gee,WetlandFrac,Wetlands (NLCD 90 95),Environment,Land cover,0.7454714,8,1600,3.5,False
+gee,SoilBulkDens,Fine-earth bulk density at the surface (OpenLandMap),Environment,Soil,0.8925853,8,1600,7.83,False
+gee,SoilClay,Clay content at the surface (OpenLandMap),Environment,Soil,0.8485515,8,1600,4.39,False
+gee,SoilOC,Soil organic carbon at the surface (OpenLandMap),Environment,Soil,0.85044,8,1600,6.46,False
+gee,SoilPH,Soil pH in water at the surface (OpenLandMap),Environment,Soil,0.9611528,8,1600,15,False
+gee,SoilSand,Sand content at the surface (OpenLandMap),Environment,Soil,0.888134,8,1600,5.82,False
+gee,SoilWater33,Water content at field capacity (33 kPa) at the surface (OpenLandMap),Environment,Soil,0.8748872,8,1600,6.53,False
+gee,CHILI,Continuous heat-insolation load index (CSP ERGo),Environment,Terrain,0.9804171,8,1600,34.2,False
+gee,ElevMean,Mean elevation (SRTM),Environment,Terrain,0.9730196,8,1600,25.5,False
+gee,ElevSD,Relief: SD of elevation within the county (SRTM),Environment,Terrain,0.9522028,8,1600,14.2,False
+gee,SlopeMean,Mean slope (SRTM),Environment,Terrain,0.8961062,8,1600,7.92,False
+gee,mTPI,Multi-scale topographic position index (CSP ERGo),Environment,Terrain,0.6881892,8,1600,3.51,False
+gee,Albedo,White-sky shortwave albedo,Environment,Vegetation,0.9270232,8,1600,9.03,False
+gee,BurnedFrac,Share of the county burned at least once,Environment,Vegetation,0.6160256,8,1600,2.23,False
+gee,LAI,Leaf area index,Environment,Vegetation,0.9382311,8,1600,11.5,False
+gee,NDVI,Mean NDVI,Environment,Vegetation,0.9568919,8,1600,18.1,False
+gee,NDVIAmp,NDVI seasonal amplitude: max - min of the 12 monthly means,Environment,Vegetation,0.9527976,8,1600,15.9,False
+gee,NPP,Net primary production,Environment,Vegetation,0.959793,8,1600,16.7,False
+chr,ChildMortality,Child Mortality,Health,Health,0.621086,4,800,1.42,True
+chr,DrugOverdose,Drug Overdose Deaths,Health,Health,0.7398798,4,800,2.26,True
+chr,FluVaccination,Flu Vaccinations,Health,Health,0.7299005,4,800,2.13,True
+chr,InjuryDeaths,Injury Deaths,Health,Health,0.6604063,4,800,1.96,True
+chr,LifeExpectancy,Life Expectancy,Health,Health,0.6827764,4,800,2.34,True
+chr,LowBirthWeight,Low Birth Weight,Health,Health,0.6693496,4,800,2.13,True
+chr,Mammography,Mammography Screening,Health,Health,0.7133325,4,800,2.28,True
+chr,MotorVehicleDeaths,Motor Vehicle Crash Deaths,Health,Health,0.7020506,4,800,1.95,True
+chr,PrematureDeath,Premature Death,Health,Health,0.6835677,4,800,2.15,True
+chr,PrematureMortality,Premature Age-Adjusted Mortality,Health,Health,0.6874894,4,800,2.34,True
+chr,PreventableStays,Preventable Hospital Stays,Health,Health,0.6138531,4,800,1.65,True
+chr,Suicides,Suicides,Health,Health,0.7036855,4,800,2.39,True
+chr,TeenBirths,Teen Births,Health,Health,0.5794132,4,800,1.74,True
+chr,AdultObesity,Adult Obesity,Health,Health,0.7371482,4,800,2.49,False
+chr,AdultSmoking,Adult Smoking,Health,Health,0.6925214,4,800,2.54,False
+chr,Diabetes,Diabetes Prevalence,Health,Health,0.8504301,4,800,3.87,False
+chr,ExcessiveDrinking,Excessive Drinking,Health,Health,0.8722616,4,800,5.42,False
+chr,FreqMentDistress,Frequent Mental Distress,Health,Health,0.776934,4,800,3.27,False
+chr,FreqPhysDistress,Frequent Physical Distress,Health,Health,0.7205954,4,800,2.53,False
+chr,InsufficientSleep,Insufficient Sleep,Health,Health,0.7822029,4,800,2.96,False
+chr,PhysicalInactivity,Physical Inactivity,Health,Health,0.7432394,4,800,2.59,False
+chr,PoorFairHealth,Poor or Fair Health,Health,Health,0.7328718,4,800,2.48,False
+chr,PoorMentalDays,Poor Mental Health Days,Health,Health,0.8655226,4,800,4.71,False
+chr,PoorPhysicalDays,Poor Physical Health Days,Health,Health,0.7830938,4,800,3.61,False

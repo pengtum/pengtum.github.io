@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GeoShift · What makes a model fail when it moves to a new place?</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="canonical" href="https://peng-luo.com/geoshift/">
+<meta name="description" content="GeoShift: why models moved between US states lose accuracy. The added error splits into a part from different conditions and a part from changed relationships, and the balance between them is a signature of the outcome. Interactive companion with code and data, 1,378 county-level datasets.">
+<meta property="og:title" content="GeoShift · Different conditions or changed relationships?">
+<meta property="og:description" content="Why models moved between places lose accuracy, in 1,378 county-level datasets of social, health and environmental outcomes. Interactive companion, code and data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peng-luo.com/geoshift/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Spectral:wght@500;600&display=swap">
+<style>
+/* A survey plate, as on the other project pages of this site: ink on warm paper, charts in bordered plates.
+   Grey is the error from different conditions; the four family hues carry the error from changed relationships. */
+:root {
+  --paper: #faf8f4; --plate: #ffffff; --plate-2: #f4f1ea;
+  --ink: #17191d; --ink-2: #454a53; --ink-3: #686d77;
+  --rule: #e2ded4; --rule-2: #cbc6b8;
+  --cov: #8c8c8c;
+  --social: #1f57a8; --social-2: #6e9bd8; --hazard: #0f948c; --health: #9d5cc9;
+  --env: #bf4a33; --climate: #8a2d1f; --terrain: #d9765a; --land: #e59c82;
+  --link: #1f57a8;
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--social); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 4.8vw, 3.5rem); line-height: 1.06; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.45rem, 2.6vw, 2.05rem); line-height: 1.18; }
+h3 { font-size: 1.08rem; line-height: 1.3; }
+p { margin: 0; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+sub { font-size: .72em; }
+
+.prog { position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 11;
+  background: linear-gradient(90deg, var(--social), var(--hazard), var(--health), var(--env)); }
+header.top { position: sticky; top: 0; z-index: 9; background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px;
+  padding-block: 10px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-size: 16px; display: flex; align-items: baseline; gap: 12px;
+  white-space: nowrap; color: var(--ink); text-decoration: none; }
+.brand b { color: var(--social); font-weight: 600; }
+.brand-tag { font-family: var(--font-body); font-size: 12.5px; color: var(--ink-3); padding-left: 12px;
+  border-left: 1px solid var(--rule); }
+@media (max-width: 1060px) { .brand-tag { display: none; } }
+nav.links { display: flex; gap: 4px 15px; flex-wrap: wrap; font-size: 13.5px; justify-content: flex-end; min-width: 0; }
+nav.links a { color: var(--ink-2); text-decoration: none; }
+nav.links a:hover { color: var(--ink); text-decoration: underline; }
+nav.links a.on { color: var(--ink); box-shadow: inset 0 -1.5px 0 var(--social); }
+nav.links a.home { color: var(--ink-3); }
+@media (max-width: 720px) { nav.links { display: none; } }
+
+section { padding-block: clamp(40px, 6vw, 76px); }
+section + section { border-top: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.eyebrow s { text-decoration: none; color: var(--social); font-weight: 500; }
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.lede { font-size: clamp(1.02rem, 1.5vw, 1.16rem); color: var(--ink-2); max-width: 68ch; }
+.sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+.note { font-size: 13.5px; color: var(--ink-3); max-width: 74ch; }
+.plate { background: var(--plate); border: 1px solid var(--rule); border-radius: 3px; min-width: 0; }
+.plate + .plate, .plate + .grid2, .grid2 + .plate, .tablewrap + .plate { margin-top: 18px; }
+.forms > .plate, .grid2 > .plate, .cards > .plate { margin-top: 0; }
+.plate-head { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+  padding: 12px 14px 0; }
+.plate-head h3 { font-family: var(--font-body); font-size: 14.5px; font-weight: 600; }
+.plate-head .sub { font-size: 12.5px; color: var(--ink-3); font-weight: 400; display: block; }
+.plate-cap { border-top: 1px solid var(--rule); padding: 10px 14px 12px; font-size: 12.5px; color: var(--ink-3);
+  line-height: 1.55; }
+.plate-cap b { color: var(--ink-2); font-weight: 500; }
+.plate-cap a { color: var(--ink-2); }
+.chart { position: relative; width: 100%; padding: 6px 14px 4px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2);
+  padding: 8px 14px 0; align-items: center; }
+.legend .k { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.legend i.sq { border-radius: 2px; }
+.legend i.bar { width: 18px; height: 8px; border-radius: 2px; }
+.legend i.ring { background: #fff; box-shadow: inset 0 0 0 2px var(--cov); }
+.legend .dots { display: inline-flex; gap: 2px; }
+.legend .dots i { width: 8px; height: 8px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* controls */
+.seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 999px; padding: 2px; background: var(--plate-2);
+  flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 12.5px; border: 0; background: transparent; color: var(--ink-2);
+  padding: 4px 11px; border-radius: 999px; cursor: pointer; line-height: 1.4; }
+.seg button[aria-pressed="true"] { background: var(--plate); color: var(--ink); box-shadow: 0 0 0 1px var(--rule-2); }
+.seg button:hover { color: var(--ink); }
+.ctrl-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px 0; }
+.ctrl-row input[type=search], .ctrl-row select { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--rule-2);
+  border-radius: 6px; background: var(--plate); color: var(--ink); min-width: 0; }
+.ctrl-row input[type=search] { width: min(260px, 100%); }
+.chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: inherit; font-size: 12px; border: 1px solid var(--rule-2); background: var(--plate); color: var(--ink-2);
+  border-radius: 999px; padding: 3px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip[aria-pressed="false"] { color: var(--ink-3); background: var(--plate-2); text-decoration: line-through; }
+.chip svg { width: 11px; height: 11px; }
+
+/* hero */
+.hero { padding-top: clamp(28px, 5vw, 58px); position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -40% -10% auto -10%; height: 150%; pointer-events: none;
+  background: radial-gradient(55% 50% at 78% 22%, rgba(31,87,168,.08), transparent 70%),
+              radial-gradient(45% 45% at 15% 88%, rgba(191,74,51,.07), transparent 70%); }
+.hero .wrap { position: relative; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(20px, 4vw, 44px);
+  align-items: start; }
+@media (max-width: 920px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+.hero-copy { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding-top: 6px; }
+.lockup { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lockup .mark { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.3rem, 2.1vw, 1.6rem); }
+.lockup .mark b { color: var(--social); font-weight: 600; }
+.lockup .chip-s { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-3); border: 1px solid var(--rule-2); border-radius: 999px; padding: 3px 9px; }
+.byline { font-size: 14px; color: var(--ink-2); }
+.byline a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-2); }
+.paper { font-size: 13.5px; color: var(--ink-3); border-left: 2px solid var(--rule-2); padding-left: 12px; }
+.paper em { color: var(--ink-2); }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; text-decoration: none;
+  padding: 8px 16px; border-radius: 999px; background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule-2); }
+.btn:hover { opacity: .88; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; margin-top: clamp(22px, 3vw, 34px); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--plate); padding: 12px 14px; }
+.stat b { display: block; font-family: var(--font-body); font-weight: 600; font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  line-height: 1.2; letter-spacing: -.01em; }
+.stat span { font-size: 12.5px; color: var(--ink-3); }
+
+/* split explainer */
+.wf-title { font-size: 13px; color: var(--ink-2); padding: 10px 14px 0; }
+.wf-title b { color: var(--ink); font-weight: 600; }
+.forms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .forms { grid-template-columns: minmax(0, 1fr); } }
+.forms figure { margin: 0; }
+.forms figcaption { padding: 10px 14px 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+.forms figcaption b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; }
+.eq { margin-top: 18px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px 28px; align-items: start; }
+@media (max-width: 860px) { .eq { grid-template-columns: minmax(0, 1fr); } }
+.formula { font-family: var(--font-display); font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.5; }
+.formula .t { white-space: nowrap; }
+.formula .cv { color: var(--ink-3); }
+.formula .cd { color: var(--env); }
+.formula .lbl { display: block; font-family: var(--font-body); font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+dl.defs { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+dl.defs dt { font-family: var(--font-display); font-weight: 600; white-space: nowrap; }
+dl.defs dd { margin: 0; color: var(--ink-2); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 500; color: var(--ink-3); font-size: 12px; position: sticky; top: 0; background: var(--plate); z-index: 1; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+table.t1 td:first-child { font-weight: 500; }
+.scroll { max-height: 540px; overflow: auto; border-top: 1px solid var(--rule); }
+.outcomes th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.outcomes th[aria-sort="ascending"] button::after { content: " ↑"; }
+.outcomes th[aria-sort="descending"] button::after { content: " ↓"; }
+.outcomes td.lab { white-space: normal; min-width: 200px; }
+.outcomes td.c-src, .outcomes td.c-group { white-space: normal; min-width: 96px; }
+@media (max-width: 980px) { .outcomes .c-pairs { display: none; } }
+@media (max-width: 760px) { .outcomes .c-group, .outcomes .c-src { display: none; } .sbar i { width: 56px; } }
+@media (max-width: 480px) { .outcomes .c-family, .outcomes .c-datasets { display: none; } .outcomes td.lab { min-width: 150px; }
+  .sbar i { display: none; } th, td { padding: 7px 8px; } }
+.outcomes td.lab small { color: var(--ink-3); font-family: var(--font-mono); font-size: 11px; margin-left: 6px; }
+.sbar { display: inline-flex; align-items: center; gap: 8px; }
+.sbar i { display: inline-block; height: 6px; border-radius: 3px; background: var(--rule); width: 90px; position: relative; overflow: hidden; }
+.sbar i u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.count { font-size: 12.5px; color: var(--ink-3); padding: 10px 14px; }
+
+/* meaning */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.card .n { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .1em; }
+.card p { font-size: 14.5px; color: var(--ink-2); }
+ul.limits { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; display: grid; gap: 8px; max-width: 80ch; }
+
+/* downloads */
+.dl { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dl-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.dl-top .size { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-3); }
+.dl p { font-size: 14px; color: var(--ink-2); }
+.files { font-size: 12.5px; }
+.files td { padding: 5px 8px; white-space: normal; }
+.files td:first-child { font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+pre.cite { font-family: var(--font-mono); font-size: 12px; background: var(--plate-2); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 12px 14px; overflow-x: auto; margin: 0; line-height: 1.5; white-space: pre; }
+ul.sources { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+
+/* svg text */
+.chart text { font-family: var(--font-body); fill: var(--ink-2); font-size: 12px; }
+.chart text.tick { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart text.lab { fill: var(--ink); font-size: 12.5px; font-weight: 500; }
+.chart text.muted { fill: var(--ink-3); font-size: 11.5px; }
+.chart .grid line { stroke: #ece9e2; stroke-width: 1; }
+.chart .axis line, .chart .axis path { stroke: var(--rule-2); stroke-width: 1; }
+.hit { cursor: pointer; }
+.map path.st { stroke: #fff; stroke-width: .8; transition: opacity .15s; }
+.map path.st.sel { stroke: var(--ink); stroke-width: 1.6; }
+.map path.st.src { stroke: var(--ink); stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--plate); border: 1px solid var(--rule-2);
+  border-radius: 4px; box-shadow: 0 4px 18px rgba(23,25,29,.12); padding: 8px 10px; font-size: 12.5px; max-width: 280px;
+  opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; color: var(--ink-2); }
+#tip.on { opacity: 1; transform: none; }
+#tip .tt { color: var(--ink); font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+#tip .row { display: flex; align-items: center; gap: 7px; line-height: 1.5; }
+#tip .row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .row i { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+
+footer { border-top: 1px solid var(--rule); padding-block: 26px 40px; font-size: 13px; color: var(--ink-3); }
+footer .wrap { display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span>Geo<b>Shift</b></span><span class="brand-tag">Different conditions or changed relationships?</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#question">Question</a><a href="#two-parts">Two parts</a><a href="#signature">Signature</a>
+      <a href="#position">Position</a><a href="#local">Local data</a><a href="#explore">Explore</a>
+      <a href="#code-data">Code and data</a><a class="home" href="../">Peng Luo ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="lockup"><span class="mark">Geo<b>Shift</b></span><span class="chip-s">Manuscript in preparation</span></div>
+        <h1>What makes a model fail when it moves to a new place?</h1>
+        <p class="lede">Maps of income, health and climate are often made by models trained where data are plentiful and
+          applied elsewhere. A moved model can fail because places differ in their conditions, or because the same
+          conditions lead to different outcomes. We split the added error of models moved between US states into these
+          two parts, in 1,378 county-level datasets of 167 social, hazard, health and environmental outcomes.</p>
+        <p class="byline"><a href="../">Peng Luo</a>, Xiayin Lou and Ying Jin</p>
+        <p class="paper">Interactive companion to <em>A signature of spatial heterogeneity in the transferability of
+          environmental and social predictions</em> (manuscript in preparation). Numbers on this page are read from the
+          saved results behind the paper.</p>
+        <div class="cta"><a class="btn" href="#question">Explore the findings</a><a class="btn ghost" href="#code-data">Code and data</a></div>
+      </div>
+      <figure class="plate" id="hero" style="margin:0">
+        <div class="plate-head">
+          <h3>One model, one source state, three outcomes<span class="sub">Error in each state ÷ error in Texas</span></h3>
+          <div class="seg" role="group" aria-label="Outcome" id="txSeg"></div>
+        </div>
+        <div class="chart map" id="txMap"></div>
+        <div class="legend" id="txLegend"></div>
+        <div class="wf-title" id="wfTitle"></div>
+        <div class="chart" id="wf"></div>
+        <figcaption class="plate-cap">A random forest fitted on the 248 counties of Texas predicts each outcome from the
+          same eight census housing variables and is applied to every other contiguous state with at least 20 counties
+          (grey: fewer). <b>Select a state</b> to split its added error into the part from different conditions and the
+          part from changed relationships. Data: <a href="data/fig1a_texas_transfer.csv">fig1a_texas_transfer.csv</a></figcaption>
+      </figure>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section id="question">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>01</s> The question</div>
+      <h2>Two ways a place can differ</h2>
+      <p class="lede">Geographers distinguish places that differ in composition, the conditions they hold, from places
+        that differ in process, the way those conditions translate into outcomes. Statistical learning names the same two
+        ideas covariate shift and conditional shift. Both make a moved model lose accuracy, but adjusting for conditions can
+        address only the first.</p>
+    </div>
+    <div class="forms">
+      <figure class="plate"><div class="chart" id="formX"></div>
+        <figcaption><b>Different conditions</b>Variable heterogeneity, a covariate shift in P(X). Target counties sit
+          elsewhere on the same relationship, so the model only has to cover new conditions.</figcaption></figure>
+      <figure class="plate"><div class="chart" id="formY"></div>
+        <figcaption><b>Changed relationships</b>Process heterogeneity, a conditional shift in P(Y | X). The same
+          conditions lead to a different outcome, so the relationship learned at the source no longer holds.</figcaption></figure>
+    </div>
+    <div class="plate eq">
+      <div>
+        <div class="formula">
+          <span class="t">θ<sub>2</sub> − θ<sub>1</sub></span> =
+          <span class="t cv">(θ<sub>x</sub> − θ<sub>1</sub>)</span> +
+          <span class="t cd">(θ<sub>2</sub> − θ<sub>x</sub>)</span>
+          <span class="lbl">added error = Δ<sub>x</sub>, from different conditions + Δ<sub>y|x</sub>, from changed relationships</span>
+        </div>
+        <div class="formula" style="margin-top:14px">
+          signature = <span class="t">|Δ<sub>y|x</sub>| / (|Δ<sub>x</sub>| + |Δ<sub>y|x</sub>|)</span>
+          <span class="lbl">the balance between the two parts, from 0 (all conditions) to 1 (all relationships)</span>
+        </div>
+      </div>
+      <dl class="defs">
+        <dt>θ<sub>1</sub></dt><dd>the model's error in the source state, out of sample (five-fold cross-fitting)</dd>
+        <dt>θ<sub>x</sub></dt><dd>the error it would make under the target's conditions if the source's relationship still
+          held: source errors predicted at the target's conditions by a regression, corrected by source errors reweighted
+          to the target (doubly robust, after Jin, Egami and Rothenhäusler)</dd>
+        <dt>θ<sub>2</sub></dt><dd>its error in the target state</dd>
+      </dl>
+    </div>
+    <p class="note" style="margin-top:14px">The signature describes a balance rather than a split of the added error,
+      because the two parts had opposite signs in 47% of pairs. For each dataset, a random forest is fitted in a source
+      state and applied in a target state, for up to 200 pairs of states with at least 20 counties; medians run from
+      pairs to datasets to outcomes.</p>
+  </div>
+</section>
+
+<section id="two-parts">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>02</s> Two parts</div>
+      <h2>Most of the added error comes from changed relationships</h2>
+      <p class="lede">Across the county corpus, the error from different conditions was small and similar in every
+        family, 0.11 to 0.51 times the source error. The error from changed relationships was larger in every family and
+        varied about 33-fold, from 0.56 times the source error for social outcomes to 18 for environmental ones. Where
+        the conditions of two states overlap, the first part falls to almost zero and the second remains.</p>
+    </div>
+    <div class="plate">
+      <div class="plate-head">
+        <h3>Both parts of the added error<span class="sub">In units of the source error θ<sub>1</sub>; medians with 95% intervals</span></h3>
+        <div class="seg" role="group" aria-label="View" id="partsSeg"></div>
+      </div>
+      <div class="legend">
+        <span class="k"><i style="background:var(--cov)"></i><span>Different conditions, Δ<sub>x</sub>/θ<sub>1</sub></span></span>
+        <span class="k"><span class="dots"><i style="background:var(--social)"></i><i style="background:var(--hazard)"></i><i style="background:var(--health)"></i><i style="background:var(--env)"></i></span><span>Changed relationships, Δ<sub>y|x</sub>/θ<sub>1</sub>, in the family's colour</span></span>
+      </div>
+      <div class="chart" id="parts"></div>
+      <div class="plate-cap" id="partsCap"></div>
+    </div>
+    <div class="plate tablewrap" style="margin-top:18px">
+      <div class="plate-head" style="padding-bottom:6px"><h3>Table 1 · The two parts by type<span class="sub">County corpus, random forest, state pairs</span></h3></div>
+      <table class="t1" id="t1"></table>
+      <div class="plate-cap">Δ<sub>x</sub> and Δ<sub>y|x</sub> in units of θ<sub>1</sub>. |r|: ratio of conditional to
+        covariate strength in units adapted from Jin et al., under squared error. Error falls: share of pairs whose error
+        is lower in the target than in the source. Types are ordered by signature. Data:
+        <a href="data/table1_types.csv">table1_types.csv</a></div>
+    </div>
+    <div class="plate" style="margin-top:18px">
+      <div class="plate-head"><h3>Losses where conditions overlap<span class="sub">Share of pairs whose error grows at least 1.5-fold, by how separable the two states are</span></h3></div>
+      <div class="chart" id="auc"></div>
+      <div class="plate-cap">Domain AUC measures how well a classifier tells the counties of two states apart from their
+        predictors: 0.5 when they are indistinguishable, 1 when fully separable. Lines are family medians over outcomes with
+        at least 10 pairs in a bin, with 95% intervals; the shaded bin marks overlapping conditions. Among all pairs with
+        overlapping conditions, <b>61% still lost at least 1.5-fold</b>. Data: <a href="data/fig2c_loss_by_overlap.csv">fig2c_loss_by_overlap.csv</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="signature">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>03</s> Signature</div>
+      <h2>The balance between the parts is a signature of the outcome</h2>
+      <p class="lede">Across 167 outcomes from three sources, signatures form a continuous spectrum, rising from social
+        outcomes through hazards and health to environmental variables. Among land-cover variables, those shaped by people,
+        developed and impervious land, sit with the social outcomes. In the Earth Engine set, the outcome explained 95% of
+        the variance of dataset signatures and the predictor set 3%.</p>
+    </div>
+    <div class="plate">
+      <div class="plate-head"><h3>Signatures of 167 outcomes<span class="sub">Share of the two parts' absolute sizes that comes from changed relationships</span></h3></div>
+      <div class="ctrl-row">
+        <input type="search" id="specSearch" placeholder="Find an outcome, e.g. income, ozone, obesity" aria-label="Find an outcome">
+        <div class="chips" id="specChips"></div>
+      </div>
+      <div class="legend" id="specLegend"></div>
+      <div class="chart" id="spectrum"></div>
+      <div class="plate-cap">Circles, county corpus (91 outcomes); triangles, county means of 52 environmental variables
+        from Google Earth Engine; squares, 24 County Health Rankings outcomes (hollow: measured directly from death, birth
+        and Medicare records). Ticks are family medians. <b>Grey band</b>: the signatures that simulations with covariate shift
+        alone return (30–39%); on real covariates with the relationship held fixed the signature reads about one half, so
+        social outcomes lie closest to this floor. Data: <a href="data/fig3a_signatures.csv">fig3a_signatures.csv</a></div>
+    </div>
+    <div class="plate" style="margin-top:18px">
+      <div class="plate-head"><h3>Outcome or predictors?<span class="sub">Earth Engine datasets: 52 outcomes, each predicted from eight or nine predictor sets</span></h3></div>
+      <div class="legend" id="geeLegend"></div>
+      <div class="chart" id="gee"></div>
+      <div class="plate-cap">Rows are outcomes ordered by signature, columns predictor sets; a cell is the signature of one
+        dataset. Cells with a diagonal were not fitted, because the outcome belongs to the predictor set's own theme. With
+        census predictor sets alone, for which the split does not depend on the estimator, the outcome explained 96% and the
+        predictor set 0.3%. Data: <a href="data/fig3b_earth_engine_datasets.csv">fig3b_earth_engine_datasets.csv</a></div>
+    </div>
+    <div class="plate" style="margin-top:18px">
+      <div class="plate-head"><h3>Validated by place<span class="sub">Signatures with the source error cross-fitted on ordinary folds and on spatial blocks</span></h3></div>
+      <div class="grid2" style="gap:0"><div class="chart" id="blkC"></div><div class="chart" id="blkG"></div></div>
+      <div class="plate-cap">Spatial blocks are five k-means clusters of county centroids in the source state; ρ is the
+        Spearman correlation across outcomes. The ordering also held under gradient boosting and ridge regression, with
+        physical instead of census predictors, and with directly measured health data.</div>
+    </div>
+  </div>
+</section>
+
+<section id="position">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>04</s> Law or place</div>
+      <h2>Adding position removes the loss only for outcomes tied to it</h2>
+      <p class="lede">The conditional part is not only a different process, because a driver that is missing from the
+        predictors and differs between places also enters it. Latitude and elevation are obvious candidates. Added to the
+        predictors, they removed most of the loss for 6 of 51 environmental outcomes, all physically tied to position, and at
+        most a fifth of it for 38 others, among them precipitation, drought, soil properties and several land-cover classes.</p>
+    </div>
+    <div class="plate">
+      <div class="plate-head">
+        <h3>Texas to North Carolina<span class="sub">Error per county, observed minus predicted, in units of the source error</span></h3>
+        <div class="seg" role="group" aria-label="Predictors" id="ncSeg"></div>
+      </div>
+      <div class="grid2" style="gap:0">
+        <div><div class="chart map" id="ncT"></div><div class="wf-title" id="ncTr"></div></div>
+        <div><div class="chart map" id="ncP"></div><div class="wf-title" id="ncPr"></div></div>
+      </div>
+      <div class="legend" id="ncLegend" style="padding-bottom:10px"></div>
+      <div class="plate-cap">A random forest fitted in Texas and applied in North Carolina (100 counties). Mean temperature is
+        predicted from census housing variables and precipitation from land cover, each with these predictors alone and with
+        latitude and elevation added. Data: <a href="data/fig4a_texas_to_north_carolina.csv">fig4a_texas_to_north_carolina.csv</a></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="plate">
+        <div class="plate-head"><h3>51 environmental outcomes<span class="sub">Share of the loss removed by latitude and elevation</span></h3></div>
+        <div class="chart" id="posScatter"></div>
+        <div class="plate-cap">(θ<sub>2</sub> − θ<sub>2,pos</sub>) / (θ<sub>2</sub> − θ<sub>own,pos</sub>), where
+          θ<sub>own,pos</sub> is the error of a model fitted in the target with position; pairs in which at least 80% of
+          target counties lie within the source's range of latitude and elevation. Point size: error ratio before position is
+          added. Shaded: at least half removed by both models; dotted: at most 20% by both.
+          Data: <a href="data/fig4b_position_earth_engine.csv">fig4b_position_earth_engine.csv</a></div>
+      </div>
+      <div class="plate">
+        <div class="plate-head"><h3>Every family<span class="sub">The same share for every outcome, random forest</span></h3></div>
+        <div class="chart" id="posStrip"></div>
+        <div class="plate-cap">Corpus outcomes of the robustness sweep (circles) and Earth Engine outcomes (triangles);
+          ticks are medians. In every family the median outcome lost almost nothing to position. Elevation is not an outcome
+          here, because it is added as a predictor. Data: <a href="data/fig4c_position_by_family.csv">fig4c_position_by_family.csv</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>05</s> Local data</div>
+      <h2>A few local observations recover much of the loss</h2>
+      <p class="lede">Reweighting the source to the target's conditions, which needs only the target's predictors,
+        recovered none of the added error. Five target counties with known outcomes, chosen at random and used to shift the
+        model's level, recovered about half, and 20 counties used to correct level and slope about three quarters. Much of
+        the changed relationship is a shift in level between states.</p>
+    </div>
+    <div class="plate">
+      <div class="plate-head">
+        <h3>Share of the added error recovered<span class="sub">Median over datasets whose error grew at least 1.5-fold</span></h3>
+        <div class="seg" role="group" aria-label="Labelled counties" id="locSeg"></div>
+      </div>
+      <div class="legend">
+        <span class="k"><i class="ring"></i>Reweighting for conditions (no target outcomes)</span>
+        <span class="k"><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--ink-2)"></i>Level shift from 5 counties</span>
+        <span class="k"><i style="background:var(--ink-2)"></i>Level and slope from 20 counties</span>
+      </div>
+      <div class="chart" id="localChart"></div>
+      <div class="plate-cap">Corpus sweep, random forest: 256 datasets and 885 pairs of states with at least 40 target
+        counties. Within each of five draws, every method is scored on the same remaining target counties. Share recovered:
+        (θ<sub>2</sub> − θ<sub>2,fix</sub>) / (θ<sub>2</sub> − θ<sub>1</sub>). Clustered: the labelled counties lie around
+        one random county. Data: <a href="data/fig5_local_data.csv">fig5_local_data.csv</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="meaning">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>06</s> What it means</div>
+      <h2>Where a model can be trusted depends on the variable</h2>
+    </div>
+    <div class="cards">
+      <div class="plate card"><span class="n">01</span><h3>What is predicted sets which part limits transfer</h3>
+        <p>The error from different conditions was small for every type. The error from changed relationships grew from
+          social through hazard and health to environmental outcomes, and followed the outcome across predictor sets,
+          validation schemes and models.</p></div>
+      <div class="plate card"><span class="n">02</span><h3>Checks on the predictors alone miss many failures</h3>
+        <p>Losses were frequent where conditions overlapped, and reweighting for conditions recovered none of them. A check
+          of how far a target's predictors lie from the training data flags the most distant targets but is likely to pass
+          many where a model fails.</p></div>
+      <div class="plate card"><span class="n">03</span><h3>A small sample of outcomes in the target helps</h3>
+        <p>Much of the changed relationship was a shift in level between states. A few observed outcomes spread across the
+          target both reveal the loss and correct much of it.</p></div>
+    </div>
+    <h3 style="margin:30px 0 12px">Read with care</h3>
+    <ul class="limits">
+      <li>The signature has a floor. With covariate shift alone, simulations return 30–39%, and real covariates with the
+        relationship held fixed about one half. Social outcomes lie closest to it.</li>
+      <li>The parts had opposite signs in 47% of pairs, so the signature describes their balance rather than a split of the
+        added error.</li>
+      <li>Where states share few conditions, the estimate of θ<sub>x</sub> rests mainly on the regression of source errors.
+        With physical predictors the states barely overlap; with census predictors alone the outcome still explained 96% of
+        the variance of signatures.</li>
+      <li>Corpus climate outcomes are climate-division values mapped to counties, and modelled health estimates carry the
+        structure of the small-area models that produced them: they read higher than health measured directly.</li>
+      <li>Position was tested only between states that share their range of latitude and elevation; longitude could not be
+        tested this way.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="explore">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>07</s> Explore</div>
+      <h2>Every outcome</h2>
+      <p class="lede">The 167 outcomes behind the spectrum, with their numbers of datasets and pairs of states, the median
+        error ratio θ<sub>2</sub>/θ<sub>1</sub> and the signature. Select a column to sort.</p>
+    </div>
+    <div class="plate">
+      <div class="ctrl-row" style="padding-bottom:10px">
+        <input type="search" id="tblSearch" placeholder="Search outcomes" aria-label="Search outcomes">
+        <select id="tblFamily" aria-label="Family"><option value="">All families</option></select>
+        <select id="tblSource" aria-label="Source"><option value="">All sources</option></select>
+      </div>
+      <div class="scroll"><table class="outcomes" id="tbl"></table></div>
+      <div class="count" id="tblCount"></div>
+    </div>
+  </div>
+</section>
+
+<section id="code-data">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><s>08</s> Code and data</div>
+      <h2>Code and data</h2>
+      <p class="lede">The per-pair results of the main analyses, the tables behind each figure and the scripts that produced
+        them. The county data themselves are public and are not mirrored here; errors per county and the per-pair results of
+        the robustness runs are available from the authors.</p>
+    </div>
+    <div class="grid2">
+      <div class="plate dl" id="dlData"></div>
+      <div class="plate dl" id="dlCode"></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="plate dl">
+        <h3>Cite</h3>
+        <p>Luo P, Lou X, Jin Y. A signature of spatial heterogeneity in the transferability of environmental and social
+          predictions. Manuscript in preparation (2026).</p>
+        <pre class="cite">@unpublished{luo2026geoshift,
+  title  = {A signature of spatial heterogeneity in
+            the transferability of environmental
+            and social predictions},
+  author = {Luo, Peng and Lou, Xiayin and Jin, Ying},
+  note   = {Manuscript in preparation},
+  year   = {2026}
+}</pre>
+      </div>
+      <div class="plate dl">
+        <h3>Sources of the county data</h3>
+        <ul class="sources">
+          <li><a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a>, 5-year estimates 2018–2022</li>
+          <li><a href="https://www.cdc.gov/places/">CDC PLACES</a>, 2023 and 2024 releases</li>
+          <li><a href="https://www.ncei.noaa.gov/">NOAA</a> climate normals, divisional climate and <a href="https://www.ncdc.noaa.gov/stormevents/">storm events</a></li>
+          <li><a href="https://www.epa.gov/aqs">EPA air quality</a> and <a href="https://apps.nationalmap.gov/epqs/">USGS elevation</a></li>
+          <li><a href="https://www.bls.gov/cew/">BLS county employment and wages</a></li>
+          <li><a href="https://developers.google.com/earth-engine/datasets">Google Earth Engine</a>: PRISM, TerraClimate, MODIS, Sentinel-5P, NLCD, Hansen forest change, OpenLandMap, SRTM, CSP ERGo</li>
+          <li><a href="https://www.countyhealthrankings.org/">County Health Rankings</a>, 2025 analytic file</li>
+        </ul>
+        <p class="note">Questions and requests: <a href="../contact.html">contact Peng Luo</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Peng Luo · <a href="../">peng-luo.com</a></span>
+    <span id="built"></span>
+  </div>
+</footer>
+<div id="tip" role="status" aria-live="polite"></div>
+<noscript><p class="wrap">The charts on this page need JavaScript. The data are available as CSV files under <a href="data/">data/</a>.</p></noscript>
+<script src="page-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
