@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LakeSentry benchmark dashboard</title>
+<meta name="description" content="Interactive dashboard of the LakeSentry lake-week benchmark: weekly CyAN Sentinel-3 OLCI statistics for 2,321 U.S. lakes (2016–2026), the 2025–26 EPA bloom-forecast snapshot and the replayed watch lists.">
+<link rel="canonical" href="https://peng-luo.com/lakesentry/dashboard/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #050f17; --panel: #071621; --land: #0c2230; --edge: #1b3a4b; --edge2: #24495c;
+  --fg: #e8f1f0; --muted: #9ab4b8; --dim: #63828b; --faint: #2b4552;
+  --ls: #3987e5;        /* LakeSentry */
+  --epa: #d95926;       /* EPA probability and lists derived from it */
+  --median: #199e70; --p90: #c98500;
+  --critical: #d03b3b; --serious: #ec835a; --neutral: #6b7b80;
+  --r1: #4e5120; --r2: #707427; --r3: #949a2b; --r4: #b9c137; --r5: #e4ed46;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.5; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+h1, h2, h3 { font-family: var(--display); margin: 0; }
+p { margin: 0; }
+a { color: var(--fg); }
+:focus-visible { outline: 2px solid var(--r5); outline-offset: 2px; border-radius: 4px; }
+.mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left)); border-bottom: 1px solid var(--edge); background: var(--bg); }
+header.top h1 { font-size: 19px; font-stretch: 112%; font-weight: 750; letter-spacing: -.005em; line-height: 1.2; }
+header.top .nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--body); color: var(--fg); background: #0b1f2b; border: 1px solid var(--edge); border-radius: 999px; padding: 6px 13px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--edge2); background: #0e2635; }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn svg { width: 13px; height: 13px; fill: currentColor; flex: none; }
+
+.dash { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: 0; }
+.mapcol { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; border-right: 1px solid var(--edge); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; border-bottom: 1px solid var(--edge); }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 999px; padding: 2px; background: #0b1f2b; }
+.seg button { font: 500 12.5px var(--body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+label.ctl { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+select, input[type="search"] { font: 13px var(--body); color: var(--fg); background: #0b1f2b; border: 1px solid var(--edge); border-radius: 8px; padding: 5px 8px; min-width: 0; }
+input[type="search"] { width: 210px; }
+.mapbox { position: relative; min-height: 0; background: radial-gradient(110% 90% at 50% 50%, #081a26 0%, var(--bg) 75%); overflow: hidden; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+.maplegend { position: absolute; left: 14px; bottom: 12px; display: grid; gap: 6px; padding: 9px 11px; background: rgba(5, 15, 23, .82); border: 1px solid var(--edge); border-radius: 10px; font-size: 12px; color: var(--muted); max-width: calc(100% - 28px); pointer-events: none; }
+.maplegend .title { color: var(--fg); font-weight: 500; }
+.maplegend .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.maplegend .ramp { width: 150px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--r1), var(--r2), var(--r3), var(--r4), var(--r5)); }
+.maplegend .sw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.maplegend i { display: inline-block; border-radius: 50%; }
+.zoomctl { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+.zoomctl button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--edge); background: rgba(11, 31, 43, .9); color: var(--fg); font: 600 15px var(--body); cursor: pointer; }
+.timebar { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--edge); min-height: 50px; }
+.timebar[hidden] { display: none; }
+.timebar input[type="range"] { flex: 1 1 auto; accent-color: var(--r5); min-width: 80px; }
+.timebar .when { font-family: var(--mono); font-size: 12px; color: var(--fg); min-width: 0; }
+.timebar .when span { color: var(--muted); }
+
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--panel); }
+.tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--edge); }
+.tabs button { font: 500 13px var(--body); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 7px 10px 9px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--r5); }
+.tabpane { overflow-y: auto; padding: 16px; min-height: 0; }
+.tabpane[hidden] { display: none; }
+.lakehead h2 { font-size: 22px; font-stretch: 110%; font-weight: 750; line-height: 1.15; }
+.lakehead .mono { margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
+.tile { border: 1px solid var(--edge); border-radius: 10px; padding: 8px 10px; background: #0a1c28; }
+.tile .k { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.tile .v { font-family: var(--display); font-stretch: 112%; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.tile .v small { font-family: var(--body); font-size: 12px; font-weight: 400; color: var(--muted); }
+.chart { margin-top: 18px; }
+.chart h3 { font-size: 13.5px; font-weight: 650; font-stretch: 105%; }
+.chart .sub { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.chart .lg span { display: inline-flex; align-items: center; gap: 6px; }
+.chart .lg i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.chart .lg i.dot { width: 8px; height: 8px; border-radius: 50%; }
+.chart .lg i.box { width: 10px; height: 10px; border-radius: 2px; }
+.axis text { fill: var(--muted); font: 11px var(--mono); }
+.axis line, .axis path { stroke: var(--edge2); }
+.grid line { stroke: var(--edge); stroke-opacity: .6; }
+.note { font-size: 12px; color: var(--dim); margin-top: 10px; }
+table.board { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+table.board th, table.board td { padding: 7px 6px; border-bottom: 1px solid var(--edge); text-align: right; font-variant-numeric: tabular-nums; }
+table.board th:first-child, table.board td:first-child { text-align: left; }
+table.board th { color: var(--muted); font-weight: 500; font-size: 11.5px; vertical-align: bottom; }
+table.board tr.sel td { background: #0e2635; }
+.barcell { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.barcell .bar { height: 8px; border-radius: 0 4px 4px 0; background: var(--neutral); }
+.about p, .about li { color: var(--muted); font-size: 13px; }
+.about p + p, .about ul { margin-top: 10px; }
+.about h3 { font-size: 14px; margin-top: 18px; color: var(--fg); }
+.about ul { padding-left: 18px; }
+.about code { font-family: var(--mono); font-size: 12px; color: var(--fg); }
+.tooltip { position: fixed; z-index: 50; pointer-events: none; background: rgba(7, 22, 33, .96); border: 1px solid var(--edge2); border-radius: 8px; padding: 7px 9px; font-size: 12px; color: var(--fg); max-width: 260px; opacity: 0; transition: opacity .08s; }
+.tooltip .m { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+@media (max-width: 960px) {
+  body { overflow: auto; display: block; height: auto; }
+  .dash { grid-template-columns: 1fr; }
+  .mapcol { border-right: 0; height: 72svh; min-height: 420px; }
+  .panel { display: block; border-top: 1px solid var(--edge); }
+  .tabpane { overflow: visible; }
+  header.top { flex-wrap: wrap; padding-inline: 16px; }
+  header.top h1 { font-size: 17px; }
+  input[type="search"] { width: 100%; }
+  label.ctl.search { flex: 1 1 100%; }
+  .maplegend .ramp { width: 110px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="eyebrow">LakeSentry benchmark · v1.0</div>
+    <h1>U.S. lake-week bloom record, 2016–2026</h1>
+  </div>
+  <nav class="nav" aria-label="Links">
+    <a class="btn" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.5 2.5 2 8l5.5 5.5 1.1-1.1-3.6-3.6H14V7.2H5l3.6-3.6z"/></svg>Back to the paper</a>
+    <a class="btn primary" href="../data/LakeSentry_Benchmark_v1.0.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.2 1.5h1.6v7.1l2.6-2.6 1.1 1.1L8 11.6 3.5 7.1l1.1-1.1 2.6 2.6zM2 13h12v1.5H2z"/></svg>Download data (18.4 MB)</a>
+  </nav>
+</header>
+
+<main class="dash">
+  <section class="mapcol" aria-label="Map">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Map view">
+        <button type="button" data-view="freq" aria-pressed="true">Bloom frequency</button>
+        <button type="button" data-view="week" aria-pressed="false">Week by week</button>
+        <button type="button" data-view="miss" aria-pressed="false">Misses 2025–26</button>
+      </div>
+      <label class="ctl" id="listctl" hidden>List <select id="listsel"></select></label>
+      <label class="ctl">State <select id="statesel"><option value="">All states</option></select></label>
+      <label class="ctl search">Lake <input type="search" id="search" list="lakenames" placeholder="Search by name or COMID" autocomplete="off"></label>
+      <datalist id="lakenames"></datalist>
+      <span class="mono" id="searchmsg" role="status" aria-live="polite"></span>
+    </div>
+    <div class="mapbox">
+      <canvas id="map" aria-label="Map of 2,321 U.S. lakes; select a lake to see its record" role="img"></canvas>
+      <div class="zoomctl"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Reset view" style="font-size:12px">⤢</button></div>
+      <div class="maplegend" id="legend"></div>
+      <div class="loading" id="loading">Loading 2,321 lakes × 537 weeks…</div>
+    </div>
+    <div class="timebar" id="timebar" hidden>
+      <button type="button" class="btn" id="play" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2.5v11l9-5.5z"/></svg><span id="playlab">Play</span></button>
+      <input type="range" id="week" min="0" max="536" step="1" aria-label="Week">
+      <div class="when" id="when"></div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Details">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="lake">Lake</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="board">Scoreboard</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="about">About the data</button>
+    </div>
+    <div class="tabpane" id="tab-lake" role="tabpanel">
+      <div class="lakehead"><h2 id="lname">–</h2><div class="mono" id="lmeta"></div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="chart">
+        <h3>Weekly satellite record, 2016–2026</h3>
+        <p class="sub">Median and 90th percentile of the valid pixels in each CyAN weekly composite (DN). Gaps are weeks without an observation.</p>
+        <div class="lg"><span><i class="dot" style="background:var(--median)"></i>Median</span><span><i class="dot" style="background:var(--p90)"></i>90th percentile</span><span><i style="background:var(--fg);height:0;border-top:1px dashed var(--fg)"></i>Bloom line, DN 132</span></div>
+        <svg id="decade" role="img" aria-label="Weekly median and 90th percentile DN, 2016 to 2026"></svg>
+      </div>
+      <div class="chart" id="snapchart">
+        <h3>2025–26: forecast, satellite outcome and two watch lists</h3>
+        <p class="sub">EPA bloom probability for the target week (snapshot of 30 Oct 2026), the satellite outcome, and whether each list named the lake. Shaded weeks fall outside the scored window (1 April–20 September).</p>
+        <svg id="prob" role="img" aria-label="EPA bloom probability by target week"></svg>
+        <div class="lg" style="margin-top:6px"><span><i class="box" style="background:var(--fg)"></i>Bloom week</span><span><i class="box" style="background:var(--faint)"></i>Observed, no bloom</span><span><i class="box" style="background:var(--ls)"></i>Listed</span><span>× Missed bloom week</span></div>
+        <svg id="strip" role="img" aria-label="Weekly outcomes and list membership"></svg>
+      </div>
+      <p class="note" id="lnote"></p>
+    </div>
+    <div class="tabpane" id="tab-board" role="tabpanel" hidden>
+      <h2 style="font-size:18px;font-stretch:110%">How the lists compare, 2025–26</h2>
+      <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:4px">All lists except the 0.10 cutoff are matched to 348 alerts per 1,000 observed lake-weeks. Excess misses count missed bloom weeks beyond 10% of each lake's bloom weeks per season. Values are recomputed from the released tables by <code style="font-family:var(--mono)">score_lists.py</code>.</p>
+      <table class="board" id="board"></table>
+      <p class="note">Click a row to show that list on the map. Hit rate: share of bloom weeks listed. Onset capture: share of observed onsets listed. Lakes with excess misses in both seasons: lakes with more missed bloom weeks than expected in both 2025 and 2026, among the 535 lakes with at least three bloom weeks in each season.</p>
+    </div>
+    <div class="tabpane about" id="tab-about" role="tabpanel" hidden>
+      <h2 style="font-size:18px;font-stretch:110%">About the data</h2>
+      <p>This dashboard reads the LakeSentry lake-week benchmark, the open data record of the manuscript <em>LakeSentry: each lake's own satellite record reduces repeated misses of the U.S. national cyanobacterial bloom forecast</em>.</p>
+      <ul>
+        <li>Weekly statistics of every CyAN v6 Sentinel-3 OLCI composite for the 2,321 OLCI-resolvable U.S. lakes, 24 April 2016 to 26 September 2026 (1,246,377 lake-weeks, 982,023 observed).</li>
+        <li>The EPA bloom-forecast dashboard snapshot of 30 October 2026, aligned to 2,180 lakes and 61 target weeks of 2025–26.</li>
+        <li>Field chlorophyll-a and microcystin, daily-label audit outcomes and the eight replayed watch lists.</li>
+      </ul>
+      <h3>Definitions</h3>
+      <p>A lake-week is observed when at least 3 pixels and at least a quarter of the lake's non-land pixels are valid. A bloom week is an observed week with a lake median of at least DN 132, about 12 µg/L chlorophyll-a. The image signal is a 90th percentile of at least DN 132. DN converts to the cyanobacteria index by CI = 10<sup>0.011714·DN − 4.1870866</sup>.</p>
+      <h3>Use it</h3>
+      <p>Download the benchmark, then run <code>python score_lists.py --builtin</code> to reproduce the paper's table, or <code>python score_lists.py my_lists.csv --compare lakesentry</code> to score your own weekly list with the same measures.</p>
+      <h3>Caveats</h3>
+      <p>The forecasts are a historical snapshot: first-issued values, publication times and input versions are unknown. Outcomes are satellite-defined; weekly composites keep each pixel's weekly maximum. Bloom frequency on the map uses observed April–October weeks.</p>
+      <h3>License and sources</h3>
+      <p>Data CC BY 4.0, code MIT. Sources: NASA OB.DAAC CyAN v6 (collection MERGED_S3_OLCI_L3m_CYAN); U.S. EPA HAB forecast dashboard; Water Quality Portal; EPA evaluation data of Meyers et al. (2025). State outlines: Natural Earth.</p>
+    </div>
+  </aside>
+</main>
+<div class="tooltip" id="tip" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(async function () {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { bg: css("--bg"), land: css("--land"), edge: css("--edge"), fg: css("--fg"), muted: css("--muted"), dim: css("--dim"), faint: css("--faint"),
+    ls: css("--ls"), epa: css("--epa"), median: css("--median"), p90: css("--p90"), critical: css("--critical"), serious: css("--serious"), neutral: css("--neutral"),
+    ramp: ["--r1", "--r2", "--r3", "--r4", "--r5"].map(css) };
+  const ramp = d3.interpolateRgbBasis(C.ramp);
+  const tip = document.getElementById("tip");
+  const showTip = (e, html) => { tip.innerHTML = html; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = 1; };
+  const hideTip = () => { tip.style.opacity = 0; };
+  const fmtDate = d3.utcFormat("%-d %b %Y"), parse = d3.utcParse("%Y-%m-%d");
+  const pct = v => (v * 100).toFixed(v < 0.1 ? 1 : 0) + "%";
+
+  // ---------- data ----------
+  const [meta, dnBuf, probBuf, listBuf] = await Promise.all([
+    fetch("data/meta.json").then(r => r.json()),
+    fetch("data/dn.bin").then(r => r.arrayBuffer()),
+    fetch("data/prob.bin").then(r => r.arrayBuffer()),
+    fetch("data/lists.bin").then(r => r.arrayBuffer())]);
+  document.getElementById("loading").remove();
+  const NL = meta.lakes.length, NW = meta.weeks.length, NS = meta.nSnap, NT = meta.snapWeeks.length, BL = meta.bloomDN;
+  const dn = new Uint8Array(dnBuf), MED = dn.subarray(0, NL * NW), P90 = dn.subarray(NL * NW);
+  const PROB = new Uint16Array(probBuf), BITS = new Uint8Array(listBuf);
+  const lakes = meta.lakes.map((r, i) => ({ i, comid: r[0], name: r[1] || `Lake ${r[0]}`, unnamed: !r[1], state: r[2], huc4: r[3], area: r[4], x: r[5], y: r[6], s: r[7], nobs: r[8], share: r[9] }));
+  const byComid = new Map(lakes.map(l => [l.comid, l]));
+  const weekDates = meta.weeks.map(parse), snapDates = meta.snapWeeks.map(parse);
+  const wIndex = new Map(meta.weeks.map((w, i) => [w, i]));
+  const snapW = meta.snapWeeks.map(w => wIndex.get(w));          // target week -> composite index (undefined if none)
+  const snapYear = snapDates.map(d => d.getUTCFullYear());
+  const lists = meta.lists;
+  const med = (l, w) => MED[l * NW + w], p90 = (l, w) => P90[l * NW + w];
+  const event = (l, t) => { const w = snapW[t]; return w !== undefined && MED[l * NW + w] !== 255 && MED[l * NW + w] >= BL; };
+  const observedAt = (l, t) => { const w = snapW[t]; return w !== undefined && MED[l * NW + w] !== 255; };
+  const listed = (s, t, k) => (BITS[s * NT + t] >> k) & 1;
+  const prob = (s, t) => { const v = PROB[s * NT + t]; return v === 65535 ? null : v / 10000; };
+
+  // ---------- state ----------
+  const st = { view: "freq", list: 1, compare: 1, state: "", week: wIndex.get("2025-08-03") ?? 480, sel: byComid.get(21479670) || lakes[0], hover: null, playing: null };
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get("lake") && byComid.get(+hash.get("lake"))) st.sel = byComid.get(+hash.get("lake"));
+  if (["freq", "week", "miss"].includes(hash.get("view"))) st.view = hash.get("view");
+  if (hash.get("week") && wIndex.has(hash.get("week"))) st.week = wIndex.get(hash.get("week"));
+  const writeHash = () => { const h = new URLSearchParams({ lake: st.sel.comid, view: st.view }); if (st.view === "week") h.set("week", meta.weeks[st.week]); history.replaceState(null, "", "#" + h.toString()); };
+
+  // misses per snapshot lake and season for list k
+  let missCache = new Map();
+  function missesFor(k) {
+    if (missCache.has(k)) return missCache.get(k);
+    const out = new Array(NS);
+    for (const l of lakes) {
+      if (l.s < 0) continue;
+      const m = { 2025: 0, 2026: 0 }, b = { 2025: 0, 2026: 0 };
+      for (let t = 0; t < NT; t++) { if (!meta.snapWindow[t] || !event(l.i, t)) continue; b[snapYear[t]]++; if (!listed(l.s, t, k)) m[snapYear[t]]++; }
+      out[l.s] = { m, b };
+    }
+    missCache.set(k, out); return out;
+  }
+
+  // ---------- controls ----------
+  const listsel = document.getElementById("listsel");
+  lists.forEach((d, k) => listsel.add(new Option(d.label, k)));
+  listsel.value = st.list;
+  const states = [...new Set(lakes.map(l => l.state))].sort();
+  const statesel = document.getElementById("statesel");
+  states.forEach(s => statesel.add(new Option(s, s)));
+  const dl = document.getElementById("lakenames");
+  const label = l => `${l.name}, ${l.state} · ${l.comid}`;
+  const labelMap = new Map();
+  lakes.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(l => { const s = label(l); labelMap.set(s, l); const o = document.createElement("option"); o.value = s; dl.appendChild(o); });
+  document.getElementById("search").addEventListener("change", e => {
+    const v = e.target.value.trim(); let l = labelMap.get(v) || byComid.get(+v);
+    if (!l) { const q = v.toLowerCase(); l = lakes.find(x => x.name.toLowerCase().startsWith(q)) || lakes.find(x => x.name.toLowerCase().includes(q)); }
+    const msg = document.getElementById("searchmsg");
+    if (l) { msg.textContent = ""; select(l); zoomTo([l], 8); }
+    else if (v) msg.textContent = `No lake matches “${v}” among the 2,321 lakes`;
+  });
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  listsel.addEventListener("change", () => { st.list = +listsel.value; if (st.list !== 0) st.compare = st.list; renderMap(); renderLegend(); renderLake(); renderBoard(); });
+  statesel.addEventListener("change", () => { st.state = statesel.value; const sub = st.state ? lakes.filter(l => l.state === st.state) : null; sub ? zoomTo(sub) : resetZoom(); renderMap(); });
+  function setView(v) {
+    st.view = v; stopPlay();
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+    document.getElementById("listctl").hidden = v !== "miss";
+    document.getElementById("timebar").hidden = v !== "week";
+    renderLegend(); renderMap(); writeHash();
+  }
+
+  // ---------- map ----------
+  const canvas = document.getElementById("map"), ctx = canvas.getContext("2d");
+  const statePaths = meta.states.map(p => new Path2D(p));
+  const [x0, x1, y0, y1] = meta.ext;
+  let vw = 0, vh = 0, dpr = 1, base = { k: 1, tx: 0, ty: 0 }, zt = d3.zoomIdentity, quad = null;
+  const radius = l => 1.4 + 1.25 * Math.log10(1 + l.area);
+  function fit() {
+    const r = canvas.getBoundingClientRect(); vw = r.width; vh = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+    const pad = 24, k = Math.min((vw - 2 * pad) / (x1 - x0), (vh - 2 * pad) / (y1 - y0));
+    base = { k, tx: (vw - k * (x1 - x0)) / 2 - k * x0, ty: (vh - k * (y1 - y0)) / 2 - k * y0 };
+    quad = d3.quadtree(lakes, l => l.x, l => l.y);
+  }
+  const sx = x => zt.applyX(base.k * x + base.tx), sy = y => zt.applyY(base.k * y + base.ty);
+  const toWorld = (px, py) => [(zt.invertX(px) - base.tx) / base.k, (zt.invertY(py) - base.ty) / base.k];
+
+  function lakeStyle(l) {
+    // returns [fill, ring, rScale, order]; fill null = hollow
+    if (st.view === "freq") {
+      if (l.share == null) return [null, C.dim, 1, 0];
+      return [ramp(Math.min(1, l.share / 0.5)), null, 1, 1 + l.share];
+    }
+    if (st.view === "week") {
+      const v = med(l.i, st.week);
+      if (v === 255) return [null, C.faint, 0.8, 0];
+      return [ramp(Math.min(1, v / 200)), v >= BL ? C.fg : null, v >= BL ? 1.15 : 1, 1 + v / 255];
+    }
+    if (l.s < 0) return [null, C.faint, 0.8, 0];
+    const r = missesFor(st.list)[l.s];
+    if (!r || r.b[2025] + r.b[2026] === 0) return [null, C.dim, 0.9, 0];
+    const both = r.m[2025] > 0 && r.m[2026] > 0, once = r.m[2025] + r.m[2026] > 0;
+    if (both) return [C.critical, null, 1.45, 3];
+    if (once) return [C.serious, null, 1.15, 2];
+    return [C.neutral, null, 0.95, 1];
+  }
+
+  function renderMap() {
+    if (!vw) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
+    ctx.setTransform(dpr * zt.k * base.k, 0, 0, dpr * zt.k * base.k, dpr * (zt.x + zt.k * base.tx), dpr * (zt.y + zt.k * base.ty));
+    const lw = 1 / (zt.k * base.k);
+    ctx.fillStyle = C.land; ctx.strokeStyle = C.edge; ctx.lineWidth = lw;
+    for (const p of statePaths) { ctx.fill(p); ctx.stroke(p); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const zs = Math.pow(zt.k, 0.45);
+    const items = lakes.map(l => { const s = lakeStyle(l); return { l, s, dimmed: st.state && l.state !== st.state }; });
+    items.sort((a, b) => (b.dimmed - a.dimmed) || (a.s[3] - b.s[3]));
+    for (const { l, s, dimmed } of items) {
+      const x = sx(l.x), y = sy(l.y); if (x < -10 || y < -10 || x > vw + 10 || y > vh + 10) continue;
+      const r = radius(l) * s[2] * zs;
+      ctx.globalAlpha = dimmed ? 0.18 : 1;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+      if (s[0]) { ctx.fillStyle = s[0]; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = s[1] || C.bg; ctx.stroke(); }
+      else { ctx.lineWidth = 1; ctx.strokeStyle = s[1]; ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+    for (const [l, col] of [[st.hover, C.muted], [st.sel, C.fg]]) {
+      if (!l) continue; const x = sx(l.x), y = sy(l.y), r = radius(l) * zs + 5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+    }
+    if (st.view === "week") updateWhen();
+  }
+
+  function renderLegend() {
+    const el = document.getElementById("legend");
+    if (st.view === "freq") el.innerHTML = `<div class="title">Share of observed April–October weeks in bloom, 2016–2026</div>
+      <div class="row"><span class="mono">0%</span><span class="ramp"></span><span class="mono">≥50%</span></div>
+      <div class="row"><span class="sw"><i style="width:9px;height:9px;border:1px solid ${C.dim}"></i>No observed season weeks</span><span class="sw">Dot size: lake area</span></div>`;
+    else if (st.view === "week") el.innerHTML = `<div class="title">Lake median that week (DN)</div>
+      <div class="row"><span class="mono">0</span><span class="ramp"></span><span class="mono">≥200</span></div>
+      <div class="row"><span class="sw"><i style="width:10px;height:10px;background:${C.ramp[4]};box-shadow:0 0 0 1.5px ${C.fg}"></i>Bloom, DN ≥ 132 (ringed)</span><span class="sw"><i style="width:8px;height:8px;border:1px solid ${C.faint}"></i>Not observed</span></div>`;
+    else {
+      const ms = missesFor(st.list); let both = 0, once = 0, none = 0;
+      for (const r of ms) { if (!r || r.b[2025] + r.b[2026] === 0) continue; const a = r.m[2025] > 0, c = r.m[2026] > 0; if (a && c) both++; else if (a || c) once++; else none++; }
+      el.innerHTML = `<div class="title">Missed bloom weeks under “${lists[st.list].label}”, 1 Apr–20 Sep 2025–26</div>
+      <div class="row"><span class="sw"><i style="width:11px;height:11px;background:${C.critical}"></i>Missed in both seasons (${both})</span><span class="sw"><i style="width:9px;height:9px;background:${C.serious}"></i>One season only (${once})</span><span class="sw"><i style="width:8px;height:8px;background:${C.neutral}"></i>No misses (${none})</span></div>
+      <div class="row"><span class="sw"><i style="width:8px;height:8px;border:1px solid ${C.dim}"></i>No bloom weeks</span><span class="sw"><i style="width:7px;height:7px;border:1px solid ${C.faint}"></i>Not in the forecast</span></div>`;
+    }
+  }
+
+  // zoom
+  const zoom = d3.zoom().scaleExtent([1, 40]).on("zoom", e => { zt = e.transform; renderMap(); });
+  const sel = d3.select(canvas).call(zoom).on("dblclick.zoom", null);
+  function zoomTo(sub, maxK = 12) {
+    const xs = sub.map(l => base.k * l.x + base.tx), ys = sub.map(l => base.k * l.y + base.ty);
+    const [a, b] = d3.extent(xs), [c, d] = d3.extent(ys), w = Math.max(b - a, 30), h = Math.max(d - c, 30);
+    const k = Math.min(maxK, 0.8 * Math.min(vw / w, vh / h));
+    sel.transition().duration(650).call(zoom.transform, d3.zoomIdentity.translate(vw / 2, vh / 2).scale(k).translate(-(a + b) / 2, -(c + d) / 2));
+  }
+  const resetZoom = () => sel.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+  document.getElementById("zin").onclick = () => sel.transition().duration(300).call(zoom.scaleBy, 1.8);
+  document.getElementById("zout").onclick = () => sel.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
+  document.getElementById("zreset").onclick = () => { st.state = ""; statesel.value = ""; resetZoom(); renderMap(); };
+
+  function pick(e) {
+    const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const [wx, wy] = toWorld(px, py);
+    return quad.find(wx, wy, 12 / (base.k * zt.k));
+  }
+  function tipHtml(l) {
+    let v = "";
+    if (st.view === "freq") v = l.share == null ? "No observed season weeks" : `${pct(l.share)} of observed Apr–Oct weeks in bloom`;
+    else if (st.view === "week") { const m = med(l.i, st.week); v = m === 255 ? `Not observed, week of ${fmtDate(weekDates[st.week])}` : `Median DN ${m}, 90th pct ${p90(l.i, st.week)}${m >= BL ? " · bloom" : ""}`; }
+    else if (l.s < 0) v = "Not in the EPA forecast snapshot";
+    else { const r = missesFor(st.list)[l.s]; v = `Missed ${r.m[2025]} of ${r.b[2025]} bloom weeks in 2025, ${r.m[2026]} of ${r.b[2026]} in 2026`; }
+    return `<b>${l.name}</b>, ${l.state}<div class="m">${l.area.toFixed(l.area < 10 ? 1 : 0)} km² · COMID ${l.comid}</div><div style="margin-top:3px">${v}</div>`;
+  }
+  canvas.addEventListener("pointermove", e => { const l = pick(e); if (l !== st.hover) { st.hover = l; renderMap(); } l ? showTip(e, tipHtml(l)) : hideTip(); });
+  canvas.addEventListener("pointerleave", () => { st.hover = null; hideTip(); renderMap(); });
+  canvas.addEventListener("click", e => { const l = pick(e); if (l) select(l); });
+
+  // time bar
+  const slider = document.getElementById("week"); slider.value = st.week;
+  slider.addEventListener("input", () => { st.week = +slider.value; renderMap(); writeHash(); });
+  function updateWhen() {
+    let o = 0, b = 0; for (let l = 0; l < NL; l++) { const v = MED[l * NW + st.week]; if (v !== 255) { o++; if (v >= BL) b++; } }
+    document.getElementById("when").innerHTML = `Week of ${fmtDate(weekDates[st.week])} <span>· ${o.toLocaleString()} lakes observed · ${b.toLocaleString()} in bloom</span>`;
+  }
+  const playBtn = document.getElementById("play");
+  function stopPlay() { if (st.playing) { clearInterval(st.playing); st.playing = null; } document.getElementById("playlab").textContent = "Play"; document.getElementById("playicon").setAttribute("d", "M4 2.5v11l9-5.5z"); playBtn.setAttribute("aria-label", "Play"); }
+  playBtn.addEventListener("click", () => {
+    if (st.playing) return stopPlay();
+    if (st.week >= NW - 1) st.week = 0;
+    document.getElementById("playlab").textContent = "Pause"; document.getElementById("playicon").setAttribute("d", "M4 2.5h3v11H4zM9 2.5h3v11H9z"); playBtn.setAttribute("aria-label", "Pause");
+    st.playing = setInterval(() => { st.week++; slider.value = st.week; renderMap(); if (st.week >= NW - 1) stopPlay(); }, 140);
+  });
+
+  // ---------- lake panel ----------
+  function select(l) { st.sel = l; renderMap(); renderLake(); writeHash(); showTab("lake"); }
+  function renderLake() {
+    const l = st.sel;
+    document.getElementById("lname").textContent = l.name;
+    document.getElementById("lmeta").textContent = `${l.state} · HUC4 ${l.huc4} · ${l.area.toFixed(l.area < 10 ? 2 : 1)} km² · COMID ${l.comid}`;
+    let snapTiles = "";
+    if (l.s >= 0) {
+      const a = missesFor(0)[l.s], b = missesFor(st.compare)[l.s], bw = a.b[2025] + a.b[2026];
+      snapTiles = `<div class="tile"><div class="k">Bloom weeks scored, 2025–26</div><div class="v">${bw}</div></div>
+        <div class="tile"><div class="k">Missed: LakeSentry / ${lists[st.compare].label}</div><div class="v">${a.m[2025] + a.m[2026]} <small>/</small> ${b.m[2025] + b.m[2026]}</div></div>`;
+    } else snapTiles = `<div class="tile" style="grid-column:span 2"><div class="k">EPA forecast</div><div class="v" style="font-size:15px">Not in the 2025–26 snapshot</div></div>`;
+    document.getElementById("tiles").innerHTML = `<div class="tile"><div class="k">Observed weeks, 2016–2026</div><div class="v">${l.nobs} <small>of ${NW}</small></div></div>
+      <div class="tile"><div class="k">Apr–Oct weeks in bloom</div><div class="v">${l.share == null ? "–" : pct(l.share)}</div></div>` + snapTiles;
+    drawDecade(l); drawSnap(l);
+    document.getElementById("lnote").textContent = l.unnamed ? "This lake has no GNIS name in the CyAN lake polygons." : "";
+  }
+
+  let W = 428;
+  const chartWidth = () => Math.max(300, Math.round(document.getElementById("decade").parentNode.clientWidth || 428));
+  function drawDecade(l) {
+    W = chartWidth();
+    const svg = d3.select("#decade"), h = 190, m = { l: 34, r: 8, t: 8, b: 22 };
+    svg.attr("viewBox", `0 0 ${W} ${h}`).selectAll("*").remove();
+    const x = d3.scaleUtc().domain([weekDates[0], d3.utcDay.offset(weekDates[NW - 1], 7)]).range([m.l, W - m.r]);
+    let ymax = 0; for (let w = 0; w < NW; w++) { const a = p90(l.i, w); if (a !== 255) ymax = Math.max(ymax, a); }
+    const y = d3.scaleLinear().domain([0, Math.max(160, ymax + 8)]).nice().range([h - m.b, m.t]);
+    svg.append("rect").attr("x", x(parse("2025-03-30"))).attr("width", x(d3.utcDay.offset(snapDates[NT - 1], 7)) - x(parse("2025-03-30"))).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill", C.ls).attr("fill-opacity", 0.08);
+    svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(d3.utcYear.every(2)).tickSizeOuter(0));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0)).call(g => g.select(".domain").remove());
+    svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(BL)).attr("y2", y(BL)).attr("stroke", C.fg).attr("stroke-dasharray", "3 3").attr("stroke-opacity", .7);
+    const pts = [];
+    for (let w = 0; w < NW; w++) { const a = med(l.i, w); if (a !== 255) pts.push({ w, d: weekDates[w], m: a, p: p90(l.i, w) }); }
+    const series = [["p", C.p90, 1, 0.75], ["m", C.median, 1.5, 1]];
+    for (const [k, col, sw, so] of series) {
+      const line = d3.line().defined((d, i) => true).x(d => x(d.d)).y(d => y(d[k]));
+      // break the line across gaps of more than three weeks
+      const segs = []; let cur = [];
+      pts.forEach((d, i) => { if (i && d.w - pts[i - 1].w > 3) { segs.push(cur); cur = []; } cur.push(d); }); if (cur.length) segs.push(cur);
+      svg.append("g").selectAll("path").data(segs).join("path").attr("d", line).attr("fill", "none").attr("stroke", col).attr("stroke-width", sw).attr("stroke-opacity", so);
+    }
+    svg.append("text").attr("x", x(parse("2025-03-30")) + 3).attr("y", m.t + 11).attr("fill", C.muted).style("font", "11px var(--mono)").text("2025–26");
+    // hover
+    const cross = svg.append("line").attr("y1", m.t).attr("y2", h - m.b).attr("stroke", C.muted).attr("stroke-width", 1).attr("opacity", 0);
+    const dots = series.map(([k, col]) => svg.append("circle").attr("r", 3.5).attr("fill", col).attr("stroke", C.bg).attr("stroke-width", 1.5).attr("opacity", 0));
+    svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
+      .on("pointermove", e => {
+        const [px] = d3.pointer(e); const w = Math.max(0, Math.min(NW - 1, d3.bisectCenter(weekDates, x.invert(px))));
+        const a = med(l.i, w), b = p90(l.i, w);
+        cross.attr("x1", x(weekDates[w])).attr("x2", x(weekDates[w])).attr("opacity", 1);
+        dots.forEach((c, j) => { const v = j === 0 ? b : a; v === 255 ? c.attr("opacity", 0) : c.attr("cx", x(weekDates[w])).attr("cy", y(v)).attr("opacity", 1); });
+        showTip(e, `<b>Week of ${fmtDate(weekDates[w])}</b><div class="m">${a === 255 ? "Not observed" : `median ${a} · 90th pct ${b}${a >= BL ? " · bloom" : b >= BL ? " · image signal" : ""}`}</div>`);
+      })
+      .on("pointerleave", () => { cross.attr("opacity", 0); dots.forEach(c => c.attr("opacity", 0)); hideTip(); });
+  }
+
+  function drawSnap(l) {
+    const box = document.getElementById("snapchart");
+    if (l.s < 0) { box.style.display = "none"; return; }
+    box.style.display = "";
+    const h = 130, m = { l: 34, r: 8, t: 8, b: 20 };
+    const x = d3.scaleBand().domain(d3.range(NT)).range([m.l, W - m.r]).paddingInner(0.12);
+    const xc = t => x(t) + x.bandwidth() / 2;
+    const ps = d3.range(NT).map(t => ({ t, p: prob(l.s, t) }));
+    const pmax = d3.max(ps, d => d.p) || 0.1;
+    const y = d3.scaleLinear().domain([0, Math.max(0.15, pmax)]).nice().range([h - m.b, m.t]);
+    const svg = d3.select("#prob").attr("viewBox", `0 0 ${W} ${h}`); svg.selectAll("*").remove();
+    svg.append("g").selectAll("rect").data(d3.range(NT).filter(t => !meta.snapWindow[t])).join("rect").attr("x", t => x(t) - 1).attr("width", x.step()).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill", C.faint).attr("fill-opacity", .35);
+    svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(3)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d));
+    const yearTicks = d3.range(NT).filter(t => t === 0 || snapYear[t] !== snapYear[t - 1]);
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues(yearTicks).tickFormat(t => snapYear[t]).tickSizeOuter(0));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(0)).call(g => g.select(".domain").remove());
+    for (const [v, lab] of [[0.10, "0.10 cutoff"], [0.0511, "national cutoff ≈ 0.051"]]) if (v < y.domain()[1]) {
+      svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", C.muted).attr("stroke-dasharray", "2 3");
+      svg.append("text").attr("x", m.l + 4).attr("y", y(v) - 3).attr("fill", C.muted).style("font", "10.5px var(--mono)").text(lab);
+    }
+    const segs = []; let cur = [];
+    ps.forEach((d, i) => { if (d.p == null || (i && snapYear[i] !== snapYear[i - 1])) { if (cur.length) segs.push(cur); cur = []; } if (d.p != null) cur.push(d); }); if (cur.length) segs.push(cur);
+    svg.append("g").selectAll("path").data(segs).join("path").attr("d", d3.line().x(d => xc(d.t)).y(d => y(d.p))).attr("fill", "none").attr("stroke", C.epa).attr("stroke-width", 1.8);
+    svg.append("text").attr("x", m.l + 4).attr("y", m.t + 10).attr("fill", C.muted).style("font", "11px var(--mono)").text("EPA probability");
+    const hov = svg.append("line").attr("y1", m.t).attr("y2", h - m.b).attr("stroke", C.muted).attr("opacity", 0);
+    const hit = (e) => { const [px] = d3.pointer(e); return Math.max(0, Math.min(NT - 1, Math.round((px - m.l - x.bandwidth() / 2) / x.step()))); };
+    const tipSnap = (e, t) => {
+      const ob = observedAt(l.i, t), ev = event(l.i, t), A = listed(l.s, t, 0), B = listed(l.s, t, st.compare);
+      showTip(e, `<b>Week of ${fmtDate(snapDates[t])}</b><div class="m">EPA probability ${prob(l.s, t) == null ? "–" : prob(l.s, t).toFixed(4)}</div><div class="m">${!ob ? "Not observed" : ev ? "Bloom week" : "Observed, no bloom"}${meta.snapWindow[t] ? "" : " · outside scored window"}</div><div class="m">LakeSentry: ${A ? "listed" : "not listed"} · ${lists[st.compare].label}: ${B ? "listed" : "not listed"}</div>`);
+    };
+    svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
+      .on("pointermove", e => { const t = hit(e); hov.attr("x1", xc(t)).attr("x2", xc(t)).attr("opacity", 1); tipSnap(e, t); })
+      .on("pointerleave", () => { hov.attr("opacity", 0); hideTip(); });
+
+    // strip
+    const rows = [["Satellite", null], ["LakeSentry", 0], [lists[st.compare].label, st.compare]];
+    const rh = 15, gap = 5, sh = rows.length * (rh + gap) + 4;
+    const s = d3.select("#strip").attr("viewBox", `0 0 ${W} ${sh}`); s.selectAll("*").remove();
+    rows.forEach(([name, k], ri) => {
+      const yy = ri * (rh + gap);
+      s.append("text").attr("x", m.l - 4).attr("y", yy + rh - 3).attr("text-anchor", "end").attr("fill", C.muted).style("font", "10.5px var(--body)").text(ri === 2 ? "Other" : ri === 1 ? "LS" : "Sat.");
+      for (let t = 0; t < NT; t++) {
+        const ob = observedAt(l.i, t), ev = event(l.i, t), inW = meta.snapWindow[t];
+        let fill = "none", stroke = C.edge, mark = false;
+        if (k === null) { fill = ev ? C.fg : ob ? C.faint : "none"; stroke = ob ? "none" : C.edge; }
+        else { const on = listed(l.s, t, k); fill = on ? (k === 0 ? C.ls : (st.compare === 1 || st.compare === 7 ? C.epa : C.neutral)) : "none"; stroke = on ? "none" : C.edge; mark = ev && !on && inW; }
+        s.append("rect").attr("x", x(t)).attr("y", yy).attr("width", x.bandwidth()).attr("height", rh).attr("rx", 2).attr("fill", fill).attr("stroke", stroke).attr("stroke-width", 0.8).attr("opacity", inW ? 1 : 0.45);
+        if (mark) s.append("text").attr("x", xc(t)).attr("y", yy + rh - 3.5).attr("text-anchor", "middle").attr("fill", C.fg).style("font", "600 11px var(--body)").text("×");
+      }
+    });
+    s.append("rect").attr("x", m.l).attr("y", 0).attr("width", W - m.l - m.r).attr("height", sh).attr("fill", "transparent")
+      .on("pointermove", e => { const t = hit(e); tipSnap(e, t); }).on("pointerleave", hideTip);
+    const otherCol = st.compare === 1 || st.compare === 7 ? "var(--epa)" : "var(--neutral)";
+    d3.select("#snapchart .lg").html(`<span><i class="box" style="background:var(--fg)"></i>Bloom week</span><span><i class="box" style="background:var(--faint)"></i>Observed, no bloom</span><span><i class="box" style="background:var(--ls)"></i>LS: LakeSentry listed</span><span><i class="box" style="background:${otherCol}"></i>Other: ${lists[st.compare].label} listed</span><span>× missed bloom week</span>`);
+  }
+
+  // ---------- scoreboard ----------
+  function renderBoard() {
+    const t = d3.select("#board"); t.selectAll("*").remove();
+    const maxEx = d3.max(meta.scoreboard, d => d.excess);
+    t.append("thead").append("tr").selectAll("th").data(["List", "Alerts per 1,000", "Excess misses", "Hit rate", "Onset capture", "Lakes with excess misses in both seasons"]).join("th").text(d => d);
+    const tr = t.append("tbody").selectAll("tr").data(meta.scoreboard).join("tr").attr("class", (d, k) => k === st.list && st.view === "miss" ? "sel" : null).style("cursor", "pointer")
+      .attr("tabindex", 0).on("click", (e, d) => { st.list = meta.scoreboard.indexOf(d); listsel.value = st.list; if (st.list !== 0) st.compare = st.list; setView("miss"); renderBoard(); renderLake(); })
+      .on("keydown", (e, d) => { if (e.key === "Enter") e.currentTarget.click(); });
+    tr.append("td").text(d => d.label);
+    tr.append("td").text(d => d.alerts.toFixed(0));
+    tr.append("td").html((d, k) => `<div class="barcell"><span>${d.excess.toFixed(1)}</span><span class="bar" style="width:${Math.max(2, 60 * d.excess / maxEx)}px;background:${k === 0 ? C.ls : k === 1 || k === 7 ? C.epa : C.neutral}"></span></div>`);
+    tr.append("td").text(d => d.hit.toFixed(3));
+    tr.append("td").text(d => d.onset.toFixed(3));
+    tr.append("td").text(d => d.repeated);
+  }
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+    for (const n of ["lake", "board", "about"]) document.getElementById("tab-" + n).hidden = n !== name;
+  }
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ---------- go ----------
+  const ro = new ResizeObserver(() => { fit(); renderMap(); });
+  ro.observe(canvas);
+  let lastW = 0; const pro = new ResizeObserver(() => { const w = chartWidth(); if (Math.abs(w - lastW) > 4 && !document.getElementById("tab-lake").hidden) { lastW = w; renderLake(); } });
+  pro.observe(document.getElementById("tab-lake"));
+  fit(); setView(st.view); renderLake(); renderBoard();
+})().catch(err => { const l = document.getElementById("loading"); if (l) l.textContent = "Could not load the data: " + err.message; console.error(err); });
+</script>
+<script data-goatcounter="https://pengluo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
