@@ -1,0 +1,4 @@
+selection,estimator,risk,ci95_halfwidth
+Random plots,Survey-calibrated,0.3620,0.0249
+Map selects top 1%,Survey-calibrated,0.8105,0.0673
+Map selects top 1%,Selection-aware,0.3280,0.0276

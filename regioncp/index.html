@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegionCP · Uncertainty where decisions are made</title>
+<meta name="description" content="Machine learning–based maps misstate their uncertainty where decisions are made. Interactive results, figures, code (Python package regioncp) and data for RegionCP.">
+<meta property="og:title" content="Machine learning–based maps misstate their uncertainty where decisions are made">
+<meta property="og:description" content="Uncertainty that holds on average fails at the places a map selects. RegionCP, results, figures, code and data.">
+<meta property="og:image" content="figures/nc_overview.png">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23a084ea' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f4f1ea'/%3E%3C/svg%3E">
+<style>
+:root{
+ --bg:#07090d;--surface:#0e1117;--surface2:#131823;--wash:#161c27;--line:#212938;--line2:#2c3546;
+ --ink:#e9ecf2;--ink2:#a9b1bf;--ink3:#6e7787;
+ --grey:#8a8883;--orange:#d9622c;--aqua:#19a374;--blue:#2c6cc9;--violet:#a084ea;--red:#c8373e;
+ --sel:#f4f1ea;--miss:#ff5a5f;--ref:#2c6cc9;--band:rgba(138,136,131,.26);
+ --relief-a:#0f141c;--relief-b:#2a3650;--contour:#43526e;
+ --d0:#a3341c;--d1:#d0582a;--d2:#eba07a;--dm:#7d8390;--d3:#8fc1e8;--d4:#3f8fd6;
+ --grad:linear-gradient(100deg,#b9a5f5 0%,#a084ea 30%,#5b84e0 70%,#2c6cc9 100%);
+ --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+ color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:#c7b8ff;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+#prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--grad);z-index:40}
+nav{position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(7,9,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05)}
+nav .wrap{display:flex;align-items:center;gap:4px;height:56px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{font-weight:700;letter-spacing:.02em;margin-right:14px;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
+nav .brand i{width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px rgba(160,132,234,.8)}
+nav a.l{color:var(--ink2);font-size:13.5px;padding:6px 9px;border-radius:7px;white-space:nowrap}
+nav a.l:hover,nav a.l.on{color:var(--ink);background:rgba(255,255,255,.06);text-decoration:none}
+/* hero */
+.hero{position:relative;padding:104px 0 56px;overflow:hidden;min-height:100vh;display:flex;align-items:center}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(900px 520px at 72% 38%,rgba(91,132,224,.16),transparent 70%),radial-gradient(700px 480px at 20% 80%,rgba(160,132,234,.12),transparent 70%);pointer-events:none}
+.hero-bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 60% 45%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 60% 45%,#000 30%,transparent 75%)}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:44px;align-items:center;width:100%}
+.eyebrow{font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin:0 0 18px}
+h1{font-size:clamp(32px,4.4vw,58px);line-height:1.06;letter-spacing:-.02em;margin:0 0 20px;font-weight:750}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:clamp(16px,1.5vw,19px);color:var(--ink2);max-width:36em;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid transparent;background:var(--grad);color:#0b0b12;font:600 14.5px/1 var(--body);cursor:pointer;text-decoration:none!important}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn code{font:500 13.5px var(--mono)}
+.byline{font-size:13.5px;color:var(--ink3);margin:0}
+.hero-vis{position:relative}
+.hero-vis canvas{display:block;width:100%;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,rgba(20,26,38,.9),rgba(10,13,19,.6));border:1px solid rgba(255,255,255,.06)}
+.cv{position:relative}
+.step{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);font:500 13px/1.35 var(--body);color:var(--ink);display:flex;gap:9px;align-items:center;pointer-events:none;background:rgba(7,9,13,.78);border:1px solid var(--line2);border-radius:20px;padding:5px 12px 5px 6px;backdrop-filter:blur(6px)}
+.step b{font:700 11px/1 var(--mono);color:#0b0b12;background:var(--sel);border-radius:20px;padding:4px 7px;flex:none}
+.hero-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 4px 0;font-size:12.5px;color:var(--ink2)}
+.hero-legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.sw.ring{background:transparent;border:2px solid var(--miss)}
+.sw.sq{border-radius:2px}
+.sw.ln{width:16px;height:3px;border-radius:2px}
+.sw.dash{width:16px;height:0;border-top:2px dashed var(--ink2);border-radius:0}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.hstat{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.hstat b{display:block;font:700 clamp(30px,3.4vw,44px)/1 var(--mono);letter-spacing:-.02em}
+.hstat.hot{border-color:rgba(255,90,95,.45);box-shadow:0 0 40px -12px rgba(255,90,95,.55)}
+.hstat span{font-size:13px;color:var(--ink2)}
+.hero-cap{font-size:12.5px;color:var(--ink3);margin:10px 4px 0}
+.replay{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.45);color:var(--ink2);border:1px solid var(--line2);border-radius:8px;font:500 12px var(--body);padding:5px 9px;cursor:pointer}
+.scrollcue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:var(--ink3);font:12px var(--mono);letter-spacing:.1em}
+/* sections */
+.sec{padding:104px 0 40px;position:relative}
+.kicker{font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";width:26px;height:2px;background:var(--grad);border-radius:2px}
+h2{font-size:clamp(26px,3vw,40px);line-height:1.12;letter-spacing:-.015em;margin:0 0 14px;font-weight:720;max-width:22em}
+.lede{font-size:clamp(16px,1.35vw,18px);color:var(--ink2);max-width:46em;margin:0 0 34px}
+h3{font-size:16px;margin:0 0 4px;font-weight:650}
+.sub{font-size:13.5px;color:var(--ink3);margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.span2{grid-column:1/-1}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.panel.glow{box-shadow:0 0 0 1px rgba(160,132,234,.18),0 20px 60px -30px rgba(160,132,234,.35)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:4px 0 14px}
+label.c{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2);min-width:150px;flex:1}
+label.c span{display:flex;justify-content:space-between}
+select,input[type=number]{background:var(--surface2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font:14px var(--body)}
+input[type=range]{accent-color:var(--violet);width:100%}
+output{font-family:var(--mono);color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
+.seg button{background:transparent;border:0;color:var(--ink2);font:500 13px var(--body);padding:6px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(160,132,234,.18);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(160,132,234,.45)}
+.seg button:hover{color:var(--ink)}
+button.go{background:var(--surface2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font:500 13.5px var(--body);cursor:pointer}
+button.go.pri{background:var(--grad);color:#0b0b12;border-color:transparent;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.cap{font-size:12.5px;color:var(--ink3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+.stat{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.stat b{display:block;font:700 24px/1.1 var(--mono);color:var(--ink)}
+.stat span{font-size:12.5px;color:var(--ink2);line-height:1.4;display:block;margin-top:4px}
+.big{font:750 clamp(40px,5vw,64px)/1 var(--mono);letter-spacing:-.03em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:10px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:14px;color:var(--ink2)}
+.src{font-size:12.5px;color:var(--ink3);margin:10px 0 0}
+details.tv{margin-top:10px}
+details.tv summary{cursor:pointer;font-size:12.5px;color:var(--ink3);list-style:none}
+details.tv summary:before{content:"▸ ";}
+details.tv[open] summary:before{content:"▾ "}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+svg{display:block;max-width:100%;overflow:visible}
+svg text{fill:var(--ink2);font:12px var(--body)}
+svg text.num{font:11px var(--mono);fill:var(--ink3)}
+svg text.ink{fill:var(--ink)}
+svg text.b{font-weight:650}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .ax{stroke:var(--line2);stroke-width:1}
+canvas{display:block;width:100%}
+#tip{position:fixed;z-index:50;pointer-events:none;background:rgba(14,17,23,.96);color:var(--ink);border:1px solid var(--line2);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:9px;max-width:290px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* chain */
+.chain{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:c}
+.chain li{position:relative;padding:20px 18px 18px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid var(--line);counter-increment:c}
+.chain li:before{content:counter(c,decimal-leading-zero);font:700 12px var(--mono);color:var(--ink3);display:block;margin-bottom:10px}
+.chain li:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:14px;z-index:1}
+.chain h4{margin:0 0 6px;font-size:15.5px}
+.chain p{margin:0;font-size:13.8px;color:var(--ink2)}
+.chain li.gap{background:linear-gradient(180deg,rgba(255,90,95,.08),rgba(255,90,95,.02));border-color:rgba(255,90,95,.35)}
+.chain li.gap:before{color:var(--miss)}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.qs a{display:block;padding:16px;border-radius:14px;border:1px dashed var(--line2);color:var(--ink);font-size:14.5px;text-decoration:none}
+.qs a:hover{border-color:var(--violet);background:rgba(160,132,234,.06)}
+.qs a small{display:block;font:600 11px var(--mono);color:var(--violet);letter-spacing:.08em;margin-bottom:6px}
+/* method */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.steps .panel h3{display:flex;align-items:center;gap:10px}
+.steps .panel h3 em{font:700 12px var(--mono);font-style:normal;color:#0b0b12;background:var(--grad);border-radius:20px;padding:3px 8px}
+.steps p{font-size:14.2px;color:var(--ink2);margin:8px 0 0}
+.cmp td:nth-child(n+2),.cmp th:nth-child(n+2){text-align:center}
+.cmp td.y{color:var(--ink)}.cmp td.no{color:var(--ink3)}
+.cmp th.ours{color:var(--violet)}
+.need{border-left:3px solid var(--violet);padding:12px 16px;background:rgba(160,132,234,.06);border-radius:0 12px 12px 0;font-size:14.2px;color:var(--ink2);margin-top:18px}
+.need b{color:var(--ink)}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gal button{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:transform .2s,border-color .2s}
+.gal button:hover,.gal button:focus-visible{transform:translateY(-3px);border-color:var(--violet)}
+.gal .th{background:#fff;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gal img{width:100%;height:100%;object-fit:contain}
+.gal .meta{padding:10px 12px 12px}
+.gal .meta b{font:700 12px var(--mono);color:var(--violet)}
+.gal .meta span{display:block;font-size:13px;color:var(--ink2);line-height:1.35;margin-top:3px}
+.galtabs{margin-bottom:14px}
+dialog#lb{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:16px;padding:0;max-width:min(1200px,96vw);width:96vw;max-height:94vh}
+dialog#lb::backdrop{background:rgba(3,4,7,.82);backdrop-filter:blur(4px)}
+#lb .lbimg{background:#fff;max-height:74vh;overflow:auto;text-align:center}
+#lb .lbimg img{max-width:100%;height:auto}
+#lb .lbbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px}
+#lb .lbbar b{font-size:15px}
+#lb .lbbar .lnk{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+#lb .lbbar .lnk a{padding:5px 9px;border:1px solid var(--line2);border-radius:7px;color:var(--ink2)}
+#lb .x{background:transparent;border:0;color:var(--ink2);font-size:22px;cursor:pointer;padding:0 6px}
+/* code */
+pre{margin:0;background:#0a0d13;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;font:13px/1.6 var(--mono);color:#d6dbe6}
+pre .c{color:#6e7787}pre .k{color:#c7b8ff}pre .s{color:#7fd6ad}pre .f{color:#8fc1e8}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:20px}
+.dl a{display:block;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--ink);text-decoration:none}
+.dl a:hover{border-color:var(--violet)}
+.dl a b{display:block;font-size:15px}
+.dl a span{font-size:13px;color:var(--ink2)}
+.dl a small{display:block;font:11.5px var(--mono);color:var(--ink3);margin-top:6px}
+footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 60px;color:var(--ink3);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (max-width:980px){
+ .hero{min-height:0;padding-top:88px}
+ .hero-grid,.grid2,.grid3,.steps{grid-template-columns:minmax(0,1fr)}
+ .chain{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .chain li:after{display:none}
+ .qs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .scrollcue{display:none}
+}
+@media (max-width:560px){
+ .wrap{padding:0 16px}
+ .chain,.qs{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:16px;border-radius:14px}
+ .hero-stats{grid-template-columns:1fr 1fr}
+ .sec{padding-top:80px}
+ .step{position:static;margin-top:8px;background:none;border:0;padding:0;backdrop-filter:none}
+ .replay{bottom:auto;top:8px}
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<nav aria-label="Sections"><div class="wrap">
+ <a class="brand" href="#top"><i></i>RegionCP</a>
+ <a class="l" href="#question">Question</a><a class="l" href="#evidence">Evidence</a><a class="l" href="#why">Why</a><a class="l" href="#method">Method</a><a class="l" href="#aid">Aid</a><a class="l" href="#carbon">Carbon</a><a class="l" href="#regions">Regions</a><a class="l" href="#plan">Plan</a><a class="l" href="#live">Live</a><a class="l" href="#figures">Figures</a><a class="l" href="#code">Code</a><a class="l" href="#data">Data</a>
+</div></nav>
+
+<header class="hero" id="top">
+ <div class="hero-bg"></div>
+ <div class="wrap hero-grid">
+  <div class="hero-text">
+   <p class="eyebrow">RegionCP · Python package regioncp</p>
+   <h1>Machine learning–based maps <span class="grad">misstate their uncertainty</span> where decisions are made</h1>
+   <p class="hero-sub">Decisions act on the few places a map selects: the poorest villages, the highest-carbon forests. There, uncertainty that holds on average over the map can fail. <b style="color:var(--ink)">RegionCP</b> calibrates each selected place on audited places that the same rule would select, and gives every region a coverage floor.</p>
+   <div class="cta"><a class="btn" href="#question">Explore the results</a><button class="btn ghost" id="pipCopy" title="Copy the install command"><code>pip install regioncp</code></button><a class="btn ghost" href="https://github.com/pengtum/winners-curse-of-maps">GitHub</a></div>
+   <p class="byline">Peng Luo · University of Iowa · Preprint: link to follow</p>
+  </div>
+  <div class="hero-vis">
+   <div class="cv"><canvas id="heroMap" role="img" aria-label="Map of 3,000 FIA forest plots in ten US states. The 150 plots the map ranks highest are highlighted; most of them lie outside their split conformal 90% interval."></canvas>
+   <div class="step" aria-live="polite"><b id="stepN">1/3</b><span id="stepT"></span></div>
+   <button class="replay" id="heroReplay">↻ Replay</button></div>
+   <div class="hero-legend"><span><i class="sw" style="background:#9fb3c8"></i>Forest plot (brighter: higher predicted biomass)</span><span><i class="sw" style="background:var(--sel)"></i>Selected: top 5%</span><span><i class="sw ring"></i>Measured biomass outside the 90% interval</span></div>
+   <div class="hero-stats">
+    <div class="hstat"><b id="hAll">0.00</b><span>of all test plots covered by split conformal 90% intervals</span></div>
+    <div class="hstat hot"><b id="hSel">0.00</b><span><i class="sw ring" style="margin-right:5px;vertical-align:-1px"></i>of the 5% the map ranks highest</span></div>
+   </div>
+   <p class="hero-cap">US Forest Inventory and Analysis (FIA) plots, benchmark random-forest biomass map. Dots: one random split; numbers: averages over 100 splits (Fig. 1b).</p>
+  </div>
+ </div>
+ <div class="scrollcue">SCROLL ↓</div>
+</header>
+
+<main>
+<section id="question" class="sec"><div class="wrap">
+ <p class="kicker">01 · The question</p>
+ <h2 class="rv">Uncertainty is guaranteed on average. Decisions are not made on average.</h2>
+ <p class="lede rv">Uncertainty quantification promises that 90% intervals cover the truth 90% of the time. That promise is an average over the map, but a decision acts on the few places a rule picks from it, and those are not average places.</p>
+ <ol class="chain">
+  <li class="rv"><h4>Maps by machine learning</h4><p>Health, poverty, forests and floods are increasingly mapped by machine learning from imagery and covariates.</p></li>
+  <li class="rv"><h4>Decisions need confidence</h4><p>Acting on a mapped value requires knowing how far it can be trusted.</p></li>
+  <li class="rv"><h4>Uncertainty quantification</h4><p>Conformal prediction and its geographic variants give intervals with guaranteed coverage, on average over the map.</p></li>
+  <li class="rv"><h4>Decisions target places</h4><p>Aid goes to the poorest villages; credits to the highest-carbon forests: the places a map selects.</p></li>
+  <li class="rv gap"><h4>The gap</h4><p>Because the map selects them, their errors are atypical. Intervals there can be too narrow or needlessly wide, and current geospatial methods guarantee nothing for them.</p></li>
+ </ol>
+ <div class="qs rv">
+  <a href="#evidence"><small>02</small>How widespread is the failure?</a>
+  <a href="#why"><small>03</small>Why does selection break the average?</a>
+  <a href="#method"><small>04–07</small>Can coverage be guaranteed at the selected places, in every region and for totals?</a>
+  <a href="#plan"><small>08</small>How large must the audit be, before fieldwork?</a>
+ </div>
+</div></section>
+
+<section id="evidence" class="sec"><div class="wrap">
+ <p class="kicker">02 · Evidence</p>
+ <h2 class="rv">Most uncertainty methods fall short at the places maps select</h2>
+ <p class="lede rv">Ten data sources, 15 settings, 12 methods. In each setting a map selects 5% of its test units in the direction a decision would favour (↓ lowest, ↑ highest), and we check how often 90% intervals cover the truth there, over 100 random splits.</p>
+ <div class="grid2">
+  <div class="panel rv glow">
+   <h3>Coverage at the selected 5%</h3>
+   <p class="sub">Pick a method to compare with the two selection-conditional ones.</p>
+   <div class="controls">
+    <label class="c" for="prevBase">Compare with<select id="prevBase"></select></label>
+    <div><div class="seg" role="group" aria-label="Map" id="prevMap"><button data-v="random forest" aria-pressed="true">Random forest</button><button data-v="DOFA probe" aria-pressed="false">DOFA foundation model</button></div></div>
+   </div>
+   <div class="stats" id="prevStats"></div>
+   <div id="prevPlot"></div>
+   <div class="legend" id="prevLegend"></div>
+   <p class="src">* CDC PLACES outcomes are model outputs, not ground truth. † DOFA labels that are remote-sensing products. Infinite intervals count as covering. Source: Fig. 2a, Dataset S1.</p>
+   <details class="tv"><summary>Table</summary><div class="tw" id="prevTab"></div></details>
+  </div>
+  <div class="panel rv">
+   <h3>As the rule tightens, coverage falls</h3>
+   <p class="sub">Share of test units selected: 20%, 5%, 1%. Random-forest maps, 11 settings.</p>
+   <div class="btns"><button class="go pri" id="strictPlay">▶ Play</button>
+    <div class="seg" role="group" aria-label="Share selected" id="strictShare" style="margin:0"><button data-v="20" aria-pressed="true">20%</button><button data-v="5" aria-pressed="false">5%</button><button data-v="1" aria-pressed="false">1%</button></div>
+    <div class="seg" role="group" aria-label="Direction" id="strictDir" style="margin:0"><button data-v="top" aria-pressed="true">Highest</button><button data-v="bottom" aria-pressed="false">Lowest</button></div>
+   </div>
+   <div id="strictPlot"></div>
+   <div class="legend"><span><i class="sw" style="background:var(--grey)"></i>Normalized CP</span><span><i class="sw" style="background:var(--orange)"></i>GeoCP</span><span><i class="sw" style="background:var(--blue)"></i>JOMI</span><span><i class="sw" style="background:var(--violet)"></i>RegionCP (ours)</span><span><i class="sw dash"></i>Target 0.90</span></div>
+   <p class="src">RegionCP was not run at 20%. At 1% some intervals are infinite because few audited places pass the rule's cutoff; they count as covering. Source: Fig. 2b.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="why" class="sec"><div class="wrap">
+ <p class="kicker">03 · Why it happens</p>
+ <h2 class="rv">The winner's curse of maps</h2>
+ <p class="lede rv">Ranking picks the places whose errors are least typical. Where the map overshoots a peak it selects places that are not as high as predicted; where noise is small, as at the bottom of a wealth map, the average interval is far wider than needed. The failure runs both ways.</p>
+ <div class="grid2">
+  <div class="panel rv">
+   <h3>Half-width that 90% coverage needs, relative to the interval used</h3>
+   <p class="sub">Synthetic world, split CP, 300 random splits (Fig. 3b). Right of 1: intervals too narrow. Left: needlessly wide.</p>
+   <div id="cursePlot"></div>
+   <div class="legend"><span><i class="sw sq" style="background:var(--d1)"></i>Too narrow at the selected units</span><span><i class="sw sq" style="background:var(--d3)"></i>Needlessly wide</span></div>
+  </div>
+  <div class="panel rv" style="display:flex;flex-direction:column;justify-content:center">
+   <h3>Two ways to fail</h3>
+   <p class="note"><b style="color:var(--ink)">Too narrow.</b> For carbon credits the map picks its six highest units. Errors there run large and one-sided, so split CP covered 0.53 of them; 90% coverage needed intervals 2.2 times as wide.</p>
+   <p class="note"><b style="color:var(--ink)">Needlessly wide.</b> For aid the map picks the lowest units in each country, where errors are small. The same interval covered all of them; 0.39 of its width would have done.</p>
+   <p class="note" style="margin-bottom:0">Either way, the average interval says nothing reliable about the places the decision acts on.</p>
+  </div>
+  <div class="panel rv span2">
+   <h3>Try it on a synthetic map</h3>
+   <p class="sub">A teaching model of 1,500 places, simulated in your browser. Not results from real data.</p>
+   <div class="grid2"><div>
+   <canvas id="map" aria-label="Synthetic map with audited places, candidates, selected places and the reference set"></canvas>
+   <div class="legend"><span><i class="sw" style="background:transparent;border:1.5px solid var(--ink2)"></i>Audited</span><span><i class="sw" style="background:var(--ink3)"></i>Candidate</span><span><i class="sw" style="background:var(--sel)"></i>Selected</span><span><i class="sw" style="background:var(--ref)"></i>Reference set</span></div>
+   <div class="controls">
+    <label class="c" for="rule">Selection rule<select id="rule"><option value="top">Highest predicted</option><option value="bottom">Lowest predicted</option><option value="quota">Highest in each of 5 regions</option><option value="budget">Budget: value per travel cost</option></select></label>
+    <label class="c" for="score">Error scale<select id="score"><option value="raw">One width for all places</option><option value="scaled">Width scaled by modelled spread</option></select></label>
+    <label class="c" for="share"><span>Share selected <output id="shareO"></output></span><input id="share" type="range" min="1" max="20" step="1" value="5"></label>
+    <label class="c" for="audit"><span>Audited places <output id="auditO"></output></span><input id="audit" type="range" min="40" max="800" step="10" value="600"></label>
+    <label class="c" for="growth"><span>Errors grow with value <output id="growthO"></output></span><input id="growth" type="range" min="0" max="100" step="5" value="60"></label>
+   </div>
+   <div class="btns"><button id="redraw" class="go">Draw another audit</button><button id="run" class="go pri">Run 400 more audits</button><span class="cap" id="runs" aria-live="polite"></span></div>
+   </div><div>
+   <h3>Do intervals cover the truth 90% of the time?</h3>
+   <div id="bars"></div>
+   <div class="stats"><div class="stat"><b id="sInf"></b><span>of JOMI intervals infinite (counted as covering)</span></div><div class="stat"><b id="sR"></b><span>audited places in a typical reference set</span></div><div class="stat"><b id="sW"></b><span>JOMI half-width against split CP (finite only)</span></div></div>
+   <div id="errs"></div>
+   <div class="legend"><span><i class="sw sq" style="background:var(--band)"></i>Split CP interval</span><span><i class="sw ln" style="background:var(--ref)"></i>JOMI interval</span><span><i class="sw" style="background:var(--ink2)"></i>Error inside split CP</span><span><i class="sw" style="background:var(--miss)"></i>Error outside split CP</span></div>
+   </div></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="method" class="sec"><div class="wrap">
+ <p class="kicker">04 · The method</p>
+ <h2 class="rv">Calibrate on the places the same rule would select</h2>
+ <p class="lede rv">A random audit measures the outcome at some places; the rule then selects from the others. The fair comparison for a selected place is not every audited place, but those that went through the same rule.</p>
+ <div class="steps">
+  <div class="panel rv"><h3><em>1</em>Reference sets</h3><p>An audited place joins the reference set of a selected place if, swapped into its slot, the rule would still select it. Under random audits this restores exchangeability (JOMI). The package regioncp gives closed forms for top-<i>K</i>, quotas, budgets and publication masks, so no swap is ever rerun.</p></div>
+  <div class="panel rv"><h3><em>2</em>RegionCP</h3><p>Instead of one cut-off per reference set, RegionCP fits a spatially varying one: function-class conformal calibration over spatial bumps at several scales and decision regions. Every region then gets a coverage floor (Theorem 1), computable before any outcome is measured.</p></div>
+  <div class="panel rv"><h3><em>3</em>Decisions</h3><p>The same reference sets bound <b>totals</b> of selected places (an exact finite-sample lower bound and an asymptotic selection-aware estimate), control <b>funding errors</b> (cfBH) and <b>size the audit</b> from ranks alone.</p></div>
+ </div>
+ <div class="grid2">
+  <div class="panel rv">
+   <h3>Which audited places count? Try the swap.</h3>
+   <p class="sub">Click any audited place.</p>
+   <div class="controls" style="max-width:420px"><label class="c" for="swapK"><span>Places the rule selects <output id="swapKO"></output></span><input id="swapK" type="range" min="1" max="6" value="3"></label></div>
+   <div id="swapPlot"></div>
+   <p id="swapText" class="note" aria-live="polite"></p>
+   <div class="legend"><span><i class="sw" style="background:var(--sel)"></i>Selected candidate</span><span><i class="sw" style="background:var(--ink3)"></i>Other candidate</span><span><i class="sw" style="background:var(--ref)"></i>Audited, in the reference set</span><span><i class="sw" style="background:transparent;border:1.5px solid var(--ink2)"></i>Audited, not in it</span></div>
+  </div>
+  <div class="panel rv">
+   <h3>What each approach guarantees at the selected places</h3>
+   <div class="tw"><table class="cmp">
+    <thead><tr><th></th><th>Split CP, GeoCP</th><th>JOMI</th><th class="ours">RegionCP + package</th></tr></thead>
+    <tbody>
+     <tr><td>Selected places, on average over audits</td><td class="no">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+     <tr><td>Selected places in every region</td><td class="no">—</td><td class="no">—</td><td class="y">✓ floor<sup>a</sup></td></tr>
+     <tr><td>Totals of selected places</td><td class="no">—</td><td class="no">—</td><td class="y">✓<sup>b</sup></td></tr>
+     <tr><td>Quotas, budgets, masks at scale</td><td class="no">—</td><td class="no">swaps</td><td class="y">closed form<sup>c</sup></td></tr>
+     <tr><td>Audit size before fieldwork</td><td class="no">—</td><td class="no">—</td><td class="y">✓</td></tr>
+    </tbody></table></div>
+   <p class="src"><sup>a</sup> Theorem 1; may be vacuous in a region with few selected places. <sup>b</sup> Exact bound: finite sample; selection-aware estimate: asymptotic. <sup>c</sup> New instances of JOMI's swap construction, usable by JOMI and RegionCP alike.</p>
+   <div class="need"><b>What the guarantees need.</b> A random audit of one finite population (or of a stratum fixed by the map in advance), a map fitted separately, and a rule that uses covariates alone and treats audited places symmetrically. Coverage holds on average over audits and counts infinite intervals as covering.</div>
+  </div>
+ </div>
+</div></section>
+
+<section id="aid" class="sec"><div class="wrap">
+ <p class="kicker">05 · Aid targeting</p>
+ <h2 class="rv">Too wide for the poorest overall, too weak in some countries</h2>
+ <p class="lede rv">10,000 DHS villages in 23 African countries, ranked by predicted wealth from satellite-image features. Rules fund the predicted-poorest 5%, overall or within each country. DHS results appear here only as country and split summaries.</p>
+ <div class="grid2">
+  <div class="panel rv glow">
+   <h3>Coverage among each country's selected villages</h3>
+   <p class="sub">Country quota: the predicted-poorest 5% in each country; 100 random splits.</p>
+   <div class="seg" role="group" aria-label="Method" id="ctryBtns"></div>
+   <div id="ctryMap"></div>
+   <div class="legend" id="covLegend"></div>
+   <details class="tv"><summary>Table</summary><div class="tw" id="ctryTab"></div></details>
+  </div>
+  <div style="display:grid;gap:20px;min-width:0">
+   <div class="panel rv">
+    <h3>Wasted width at the poorest 5% overall</h3>
+    <p class="sub">Mean interval width relative to JOMI, and coverage (Fig. 4b).</p>
+    <div id="widthPlot"></div>
+   </div>
+   <div class="panel rv">
+    <h3>Funding errors</h3>
+    <p class="sub">False discovery rate among funded villages, poorest 5% overall (Fig. 4d).</p>
+    <div id="fdrPlot"></div>
+    <p class="src">Dashed ticks: cfBH targets <i>q</i> = 0.05 and 0.10. Hover for the share of eligible villages reached.</p>
+   </div>
+  </div>
+  <div class="panel rv">
+   <h3>A floor for every country, before any outcome is measured</h3>
+   <p class="sub">Map fixed, audit redrawn 200 times: RegionCP's coverage in each country against Theorem 1's floor.</p>
+   <div id="floorPlot"></div>
+   <details class="tv"><summary>Table</summary><div class="tw" id="floorTab"></div></details>
+  </div>
+  <div class="panel rv" style="display:flex;flex-direction:column;justify-content:center">
+   <p class="cap" style="margin:0 0 6px">A Togo-like cash-transfer rule</p>
+   <div style="display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+    <div><div class="big">0.8%</div><i class="sw ln" style="background:var(--aqua);width:48px;margin-top:8px"></i><p class="note" style="margin:6px 0 0">of splits in which survey-corrected 90% wealth bounds held</p></div>
+    <div><div class="big">88%</div><i class="sw ln" style="background:var(--violet);width:48px;margin-top:8px"></i><p class="note" style="margin:6px 0 0">for our asymptotic selection-aware bound</p></div>
+   </div>
+   <p class="src">From the paper's abstract and SI Appendix; DHS summaries only.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="carbon" class="sec"><div class="wrap">
+ <p class="kicker">06 · Carbon crediting</p>
+ <h2 class="rv">Declared risks fail at the plots maps select</h2>
+ <p class="lede rv">The Verified Carbon Standard (VCS) deducts 0.4307 standard errors, which declares a 1-in-3 risk of over-crediting. We tested that declaration where a biomass map picks the plots, on 10,000 FIA forest plots and with the ESA CCI Biomass map.</p>
+ <div class="grid2">
+  <div class="panel rv glow">
+   <h3>Prespecified ESA CCI Biomass test</h3>
+   <p class="sub">How often the credited total exceeded the FIA inventory stock (Fig. 5f).</p>
+   <div id="cciPlot"></div>
+   <p class="src">Whiskers: subset-clustered 95% intervals (20 subsets of 6,000 plots, 100 half-sample audits each). The selection-aware estimate is asymptotic and always deducted.</p>
+  </div>
+  <div class="panel rv">
+   <h3>Realized over-crediting risk as the selection tightens</h3>
+   <div class="seg" role="group" aria-label="Map" id="riskMap"></div>
+   <div id="riskPlot"></div>
+   <div class="legend" id="riskLegend"></div>
+   <p class="src">20 maps per type, 100 random half-sample audits per map (Fig. 5a–c). At the highest 1% and 5% the survey-calibrated estimate uses the VCS waiver.</p>
+   <details class="tv"><summary>Table</summary><div class="tw" id="riskTab"></div></details>
+  </div>
+  <div class="panel rv span2">
+   <h3>Crediting each plot at its lower interval bound is safe, but forfeits most of the credit</h3>
+   <p class="sub">Site-attribute map, top 1% (Fig. 5e). Credited carbon as a share of true carbon; hover for risks.</p>
+   <div id="unitPlot"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="regions" class="sec"><div class="wrap">
+ <p class="kicker">07 · Every region</p>
+ <h2 class="rv">Coverage in every region, not just on average</h2>
+ <p class="lede rv">Quota rules select within each state, country or zone. JOMI's guarantee averages over where the selected places lie, so one state can fall short while it holds. RegionCP's spatially varying threshold gives each region a floor.</p>
+ <div class="grid2">
+  <div class="panel rv glow">
+   <h3>FIA biomass, state quota: coverage in each state</h3>
+   <div class="seg" role="group" aria-label="Method" id="usBtns"></div>
+   <div id="usMap"></div>
+   <div class="legend" id="covLegend2"></div>
+   <details class="tv"><summary>Table</summary><div class="tw" id="usTab"></div></details>
+  </div>
+  <div class="panel rv">
+   <h3>Worst-covered group, every setting</h3>
+   <p class="sub">Coverage in the worst state, country, climate region or zone (Fig. 6a).</p>
+   <div id="worstPlot"></div>
+   <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>JOMI</span><span><i class="sw" style="background:var(--violet)"></i>RegionCP (ours)</span><span><i class="sw ln" style="background:var(--ink3);height:2px"></i>Sampling-noise limit</span></div>
+   <p class="src">* PLACES outcomes are model outputs. Groups count when selected at least 50 times.</p>
+  </div>
+  <div class="panel rv span2">
+   <h3>Guaranteed before any outcome is measured</h3>
+   <p class="sub">FIA, state quota: the coverage each state is guaranteed. JOMI's overall guarantee implies 1 − α/w for a state holding a share w of the selected plots; RegionCP has Theorem 1's floor (Fig. 6b). Below each state: its share of the selected plots.</p>
+   <div id="sfloorPlot"></div>
+   <div class="legend"><span><i class="sw sq" style="background:var(--blue)"></i>Implied by JOMI</span><span><i class="sw sq" style="background:var(--violet)"></i>RegionCP floor</span><span><i class="sw sq" style="background:transparent;border:1px dashed var(--ink3)"></i>No guarantee</span></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="plan" class="sec"><div class="wrap">
+ <p class="kicker">08 · Plan the audit</p>
+ <h2 class="rv">The audit a decision needs can be computed in advance</h2>
+ <p class="lede rv">Reference sets depend only on ranks, so their size follows from counts known before fieldwork. For a 30-plot project among 6,000 FIA plots, <b style="color:var(--ink)">92 plots audited in the map's top 5%</b> gave a 90% chance of finite intervals, against <b style="color:var(--ink)">1,869 audited across the map</b>.</p>
+ <div class="grid2">
+  <div class="panel rv glow">
+   <div class="controls">
+    <label class="c" for="pPop">Places in the population<input id="pPop" type="number" min="100" max="100000000" value="6000"></label>
+    <label class="c" for="pK">Places the rule selects<input id="pK" type="number" min="1" value="30"></label>
+    <label class="c" for="pProb">Chance of finite intervals<select id="pProb"><option value="0.5">0.5</option><option value="0.9" selected>0.9</option><option value="0.99">0.99</option></select></label>
+   </div>
+   <div id="planPlot"></div>
+   <div class="legend" id="planLegend"></div>
+  </div>
+  <div class="panel rv">
+   <h3>Audit needed, by where it is drawn</h3>
+   <div class="stats" id="planStats"></div>
+   <p class="note">Targeting works because audited places below the rule's cutoff never enter a reference set. It suits a new audit that must come before the decision. If you can audit after selecting, measure the selected places themselves.</p>
+   <h3 style="margin-top:18px">Coverage floor in one region</h3>
+   <div class="controls">
+    <label class="c" for="fM">Selected places in the region<input id="fM" type="number" min="1" value="3"></label>
+    <label class="c" for="fT">Floor wanted<input id="fT" type="number" min="0" max="0.89" step="0.01" value="0.8"></label>
+   </div>
+   <div class="stats"><div class="stat"><b id="fN"></b><span>audited places needed (3,000 candidates, or your population if larger)</span></div></div>
+   <p class="src">Computed in your browser with the formulas of regioncp.plan (RegionCP penalty 0.95). Observed coverage is often well above a floor.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="live" class="sec"><div class="wrap">
+ <p class="kicker">09 · Live</p>
+ <h2 class="rv">Run the audit on real forest plots</h2>
+ <p class="lede rv">6,000 FIA plots in ten US states, never used to fit the map. Each run draws a new random audit, lets the map pick its highest plots, and checks intervals and a VCS carbon credit against the measured biomass, in your browser.</p>
+ <div class="grid2">
+  <div class="panel rv">
+   <canvas id="fiaMap" aria-label="FIA plots in ten US states shaded by predicted biomass"></canvas>
+   <div class="legend"><span><i class="sw" style="background:#9fb3c8;opacity:.45"></i>Lower predicted biomass</span><span><i class="sw" style="background:#cfe0f0"></i>Higher</span><span><i class="sw" style="background:var(--sel)"></i>Selected</span><span><i class="sw" style="background:var(--ref)"></i>Reference set</span></div>
+   <div class="controls">
+    <label class="c" for="fMap">Map<select id="fMap"><option value="site">Site attributes (deployable)</option><option value="full">Full ground inventory (benchmark)</option></select></label>
+    <label class="c" for="fShare">Share selected<select id="fShare"><option value="0.005">0.5%</option><option value="0.01" selected>1%</option><option value="0.02">2%</option><option value="0.05">5%</option></select></label>
+    <label class="c" for="fAudit"><span>Share audited <output id="fAuditO"></output></span><input id="fAudit" type="range" min="10" max="80" step="5" value="50"></label>
+   </div>
+   <div class="btns"><button id="fRun" class="go pri">Run 300 audits</button><button id="fOne" class="go">Draw one audit</button><span class="cap" id="fRuns" aria-live="polite"></span></div>
+  </div>
+  <div class="panel rv">
+   <h3>Intervals at the selected plots</h3>
+   <div id="fBars"></div>
+   <h3 style="margin-top:14px">Carbon credit: how often over-credited?</h3>
+   <div id="fRisk"></div>
+   <div class="legend"><span><i class="sw ln" style="background:var(--aqua)"></i>Survey-calibrated, VCS rule</span><span><i class="sw ln" style="background:var(--violet)"></i>Selection-aware, deduction applied</span><span><i class="sw dash"></i>Declared 1/3</span></div>
+   <p class="src">One map from the paper's carbon runs; the paper averages 20 maps, so its numbers differ. The selection-aware estimate is asymptotic; scattered plots are not a real project.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="figures" class="sec"><div class="wrap">
+ <p class="kicker">10 · Figures</p>
+ <h2 class="rv">Every figure, with its data</h2>
+ <p class="lede rv">The seven main figures and eleven SI Appendix figures. Click one to enlarge it and download its source data.</p>
+ <div class="seg galtabs" role="group" aria-label="Figure set" id="galTabs"><button data-v="all" aria-pressed="true">All</button><button data-v="main" aria-pressed="false">Main</button><button data-v="si" aria-pressed="false">SI Appendix</button></div>
+ <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="code" class="sec"><div class="wrap">
+ <p class="kicker">11 · Code</p>
+ <h2 class="rv">regioncp: the methods as a Python package</h2>
+ <p class="lede rv">numpy and scipy only (scikit-learn optional). MIT licence. Every experiment, figure script and test of the paper is in the repository. First released as mapselect; <code>pip install mapselect</code> now installs regioncp.</p>
+ <div class="grid2">
+  <div class="panel rv">
+   <div class="codehead"><h3>Quick start</h3><button class="go" id="copy">Copy</button></div>
+<pre id="pip" style="margin-bottom:10px"><span class="k">pip install</span> regioncp</pre>
+<pre id="code"><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> regioncp <span class="k">as</span> rcp
+
+<span class="c"># mu, sigma: map and error spread; s: coordinates</span>
+<span class="c"># audited, candidates: a random split of the places</span>
+sel = rcp.<span class="f">top_k</span>(mu[audited], mu[candidates], K=<span class="s">30</span>)
+scores = np.abs(y[audited] - mu[audited]) / sigma[audited]
+
+<span class="c"># JOMI: coverage among the selected places</span>
+q = rcp.<span class="f">jomi</span>(scores, sel, alpha=<span class="s">0.1</span>)
+
+<span class="c"># RegionCP: a floor in every region</span>
+B = rcp.basis.<span class="f">Multiscale</span>(s[train])
+J = candidates[sel.selected]
+q_reg = rcp.<span class="f">regioncp</span>(scores, sel, B(s[audited]), B(s[J]),
+                     alpha=<span class="s">0.1</span>, penalize=B.penalize)
+lower = mu[J] - q_reg * sigma[J]
+upper = mu[J] + q_reg * sigma[J]
+
+<span class="c"># audit size, before any outcome is measured</span>
+rcp.plan.<span class="f">n_for_finite</span>(m=<span class="s">3000</span>, K=<span class="s">30</span>)</pre>
+   <p class="cap" id="copied" aria-live="polite"></p>
+  </div>
+  <div class="panel rv">
+   <h3>What is in the package</h3>
+   <div class="tw"><table>
+    <thead><tr><th>Task</th><th>Functions</th></tr></thead>
+    <tbody>
+     <tr><td>Rules, with closed-form reference sets</td><td><code>top_k</code>, <code>quota</code>, <code>budget</code>, <code>publication_mask</code>, <code>threshold</code>, <code>within_groups</code></td></tr>
+     <tr><td>Intervals at selected places</td><td><code>jomi</code></td></tr>
+     <tr><td>Coverage within regions</td><td><code>regioncp</code>, <code>basis.Multiscale</code></td></tr>
+     <tr><td>Project totals</td><td><code>exact_lower_total</code>, <code>selection_aware_total</code>, <code>vcs_credit</code></td></tr>
+     <tr><td>Funding</td><td><code>cfbh</code></td></tr>
+     <tr><td>Audit size</td><td><code>plan.p_finite</code>, <code>plan.n_for_finite</code>, <code>plan.n_budget_for_finite</code>, <code>plan.floor</code>, <code>plan.n_for_floor</code></td></tr>
+     <tr><td>Any other rule</td><td><code>bruteforce.reference_matrix</code> (literal swaps)</td></tr>
+    </tbody></table></div>
+   <div class="stats" style="margin-top:16px">
+    <div class="stat"><b>1.4 s</b><span>top-1% rule, 10⁸ candidates, 10⁷ audited</span></div>
+    <div class="stat"><b>40 s</b><span>quota with 50 groups, same size</span></div>
+    <div class="stat"><b>0.036 s</b><span>RegionCP per unit, 10⁵ reference units</span></div>
+   </div>
+   <div class="btns"><a class="btn ghost" href="https://github.com/pengtum/winners-curse-of-maps">GitHub repository</a><a class="btn ghost" href="https://pypi.org/project/regioncp/">PyPI</a></div>
+   <p class="src">One laptop core, synthetic data (SI Appendix, Fig. S9).</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="data" class="sec"><div class="wrap">
+ <p class="kicker">12 · Data</p>
+ <h2 class="rv">Results and data</h2>
+ <p class="lede rv">Source data for every figure (Dataset S1), as one workbook or as CSV files. Unit-level data are shared only for FIA plots and the synthetic world; DHS appears only as country and split summaries.</p>
+ <div class="dl rv">
+  <a href="downloads/Dataset_S1.xlsx" download><b>Dataset S1</b><span>Source data of all figures, one sheet per panel group</span><small id="dlX">.xlsx</small></a>
+  <a href="downloads/source_data.zip" download><b>Source data, CSV</b><span>The same tables as 47 CSV files with a README</span><small id="dlZ">.zip</small></a>
+  <a href="https://github.com/pengtum/winners-curse-of-maps"><b>Code and small data</b><span>Experiments, tests, the FIA plot table rebuilt from FIADB 9.5</span><small>GitHub · MIT</small></a>
+ </div>
+ <div class="panel rv">
+  <h3>Data sources</h3>
+  <div class="tw"><table>
+   <thead><tr><th>Source</th><th>Outcome</th><th class="n">Units</th><th>Used for</th><th>On this site</th></tr></thead>
+   <tbody>
+    <tr><td>US Forest Inventory and Analysis (FIADB 9.5)</td><td>Above-ground live-tree biomass, measured</td><td class="n">10,000 plots</td><td>Evidence, carbon, regions, planner</td><td>Plot level (coordinates perturbed by FIA); public domain</td></tr>
+    <tr><td>DHS via PovertyMap-WILDS v1.1</td><td>Household wealth index, measured</td><td class="n">10,000 clusters</td><td>Evidence, aid targeting</td><td>Country and split summaries only (DHS terms)</td></tr>
+    <tr><td>ERA5 (Copernicus)</td><td>2 m air temperature, reanalysis</td><td class="n">10,000 cells</td><td>Evidence, regions</td><td>Summaries</td></tr>
+    <tr><td>CAMELS</td><td>Mean runoff, measured</td><td class="n">671 basins</td><td>Evidence, regions</td><td>Summaries</td></tr>
+    <tr><td>US counties (MIT Election Lab)</td><td>Presidential vote share</td><td class="n">3,108 counties</td><td>Evidence, regions</td><td>Summaries</td></tr>
+    <tr><td>King County house sales</td><td>Log sale price</td><td class="n">3,000 sales</td><td>Evidence, regions</td><td>Summaries</td></tr>
+    <tr><td>CDC PLACES (2024)</td><td>Four health outcomes, <i>model estimates</i></td><td class="n">2,350 counties</td><td>Evidence, regions</td><td>Summaries</td></tr>
+    <tr><td>DHS, 13 countries (imagery)</td><td>Wealth index</td><td class="n">7,535</td><td>DOFA settings</td><td>Summaries</td></tr>
+    <tr><td>M3LEO</td><td>Biomass (ESA CCI v4 product)</td><td class="n">7,156</td><td>DOFA settings</td><td>Summaries</td></tr>
+    <tr><td>UrbanSARFloods</td><td>Urban flood extent</td><td class="n">6,471</td><td>DOFA settings</td><td>Summaries</td></tr>
+    <tr><td>USAVars (TorchGeo)</td><td>Tree cover (Landsat product)</td><td class="n">10,000</td><td>DOFA settings</td><td>Summaries</td></tr>
+    <tr><td>ESA CCI Biomass v7.0 (2020)</td><td>Operational biomass map</td><td class="n">26,572 plots</td><td>Prespecified carbon test</td><td>Summaries</td></tr>
+   </tbody></table></div>
+  <p class="src">Versions, access dates and licences of all sources are listed in Table S2 of the SI Appendix. Boundaries: Natural Earth (public domain).</p>
+ </div>
+</div></section>
+
+<section id="cite" class="sec" style="padding-bottom:0"><div class="wrap">
+ <p class="kicker">13 · Cite</p>
+ <h2 class="rv">Paper and citation</h2>
+ <div class="grid2">
+  <div class="panel rv">
+   <h3>Paper</h3>
+   <p class="note">Luo, P. <i>Machine learning–based maps misstate their uncertainty where decisions are made.</i> 2026. The preprint link will appear here when it is posted.</p>
+  </div>
+  <div class="panel rv">
+   <div class="codehead"><h3>Software</h3><button class="go" id="copyBib">Copy BibTeX</button></div>
+<pre id="bib">@software{luo2026regioncp,
+  author  = {Luo, Peng},
+  title   = {regioncp: uncertainty at the places a map selects},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/pengtum/winners-curse-of-maps}
+}</pre>
+  </div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <span>© 2026 Peng Luo · <a href="/">peng-luo.com</a></span>
+ <span>Code: MIT · Figures and results: CC BY 4.0 · Data: their own terms</span>
+</div></footer>
+
+<div id="tip" hidden></div>
+<dialog id="lb" aria-label="Figure viewer"><div class="lbbar"><b id="lbT"></b><button class="x" id="lbX" aria-label="Close">×</button></div><div class="lbimg"><img id="lbI" alt=""></div><div class="lbbar"><div class="lnk" id="lbL"></div></div></dialog>
+
+<script>
+"use strict";
+let D=null;
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS="http://www.w3.org/2000/svg";
+function E(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"∞";
+const int=x=>Math.round(x).toLocaleString("en-US");
+const thin=(t,w)=>w<300?t.filter((_,i)=>i%2===0):t;
+const pct=x=>(x*100<1&&x>0?(x*100).toFixed(1):Math.round(x*100))+"%";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// tooltip
+const tip=$("tip");
+function showTip(ev,html){tip.innerHTML=html;tip.hidden=false;const x=Math.min(ev.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.max(ev.clientY-tip.offsetHeight-12,8);tip.style.left=x+"px";tip.style.top=y+"px"}
+const hideTip=()=>{tip.hidden=true};
+function hover(el,html){el.style.cursor="default";el.addEventListener("pointermove",e=>showTip(e,typeof html==="function"?html():html));el.addEventListener("pointerleave",hideTip)}
+function seg(id,fn){const g=$(id);g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset.v)}))}
+function setSeg(id,v){$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===String(v)))}
+// random numbers
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function normal(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+function shuffle(n,r){const p=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
+// colours
+const FAMC={conformal:"--grey",local:"--orange",model:"--aqua",jomi:"--blue",ours:"--violet",point:"--ink2",protocol:"--red"};
+const famCol=m=>css(FAMC[D.family[m]]||"--ink2");
+function covBin(v){if(v==null)return null;if(v<.7)return 0;if(v<.8)return 1;if(v<.875)return 2;if(v<.925)return 3;if(v<.97)return 4;return 5}
+const BINS=[["--d0","< 0.70"],["--d1","0.70–0.80"],["--d2","0.80–0.875"],["--dm","0.875–0.925"],["--d3","0.925–0.97"],["--d4","≥ 0.97"]];
+const binCol=v=>{const b=covBin(v);return b==null?css("--wash"):css(BINS[b][0])};
+function covLegend(id){$(id).innerHTML=BINS.map(([c,l],i)=>`<span><i class="sw sq" style="background:var(${c})"></i>${l}${i===0?" (too narrow)":i===3?" (on target)":i===5?" (needlessly wide)":""}</span>`).join("")}
+function mixHex(a,b,t){const p=s=>{s=s.replace("#","");return[0,2,4].map(i=>parseInt(s.slice(i,i+2),16))};const A=p(a),B=p(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function animate(dur,f,done){if(RM){f(1);done&&done();return}const t0=performance.now();const s=n=>{const t=Math.min(1,(n-t0)/dur);f(ease(t));if(t<1)requestAnimationFrame(s);else done&&done()};requestAnimationFrame(s)}
+// regioncp formulas (same mathematics as regioncp.plan)
+const lg=(()=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];return x=>{let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}})();
+const lchoose=(a,b)=>(b<0||b>a)?-Infinity:lg(a+1)-lg(b+1)-lg(a-b+1);
+function pFinite(n,m,K,alpha=.1){const thr=Math.ceil((1-alpha)/alpha-1e-12);if(n<thr)return 0;if(K>=m)return 0;const den=lchoose(n+m,n);let miss=0;for(let r=0;r<thr;r++){miss+=Math.exp(lchoose(r+K,K)+lchoose(n-r+m-K-1,m-K-1)-den)}return Math.max(0,Math.min(1,1-miss))}
+function nBudget(pop,K,prob,alpha=.1){const thr=Math.ceil((1-alpha)/alpha-1e-12);let hi=pop-K-1;if(hi<thr||pFinite(hi,pop-hi,K,alpha)<prob)return null;let lo=thr-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(pFinite(mid,pop-mid,K,alpha)>=prob)hi=mid;else lo=mid}return hi}
+function invMoment(n,m,K){const eps=Math.exp(lchoose(n+m-K,m-K-1)-lchoose(n+m,m-1));return m*(1-eps)/(K*(n+1))}
+const floorAt=(n,m,K,Mu,l1=.95,tau=.9)=>tau-l1*invMoment(n,m,K)*K/Mu;
+function nFloor(m,K,Mu,target){if(target>=.9)return null;let lo=0,hi=1;while(floorAt(hi,m,K,Mu)<target){lo=hi;hi*=2;if(hi>1e10)return null}while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(floorAt(mid,m,K,Mu)>=target)hi=mid;else lo=mid}return hi}
+function jomiQ(sc){const N=sc.length,k=Math.ceil(.9*(N+1)-1e-9*(N+1));if(k>N)return Infinity;return Float64Array.from(sc).sort()[k-1]}
+// generic chart
+function chart(el,{H=280,xs,ys,xlog,ylog,xt,yt,xlab,ylab,fx,fy,L=52,R=14}){el.innerHTML="";const W=el.clientWidth||460,B=40,T=10;const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img"},el);const sc=(d,r,l)=>{const a=l?Math.log10(d[0]):d[0],b=l?Math.log10(d[1]):d[1];return v=>r[0]+((l?Math.log10(v):v)-a)/(b-a)*(r[1]-r[0])};const X=sc(xs,[L,W-R],xlog),Y=sc(ys,[H-B,T],ylog);
+ yt.forEach(v=>{E("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:"gl"},s);E("text",{x:L-7,y:Y(v)+4,"text-anchor":"end",class:"num"},s,fy(v))});xt.forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:H-B,y2:H-B+4,class:"ax"},s);E("text",{x:X(v),y:H-B+17,"text-anchor":"middle",class:"num"},s,fx(v))});E("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,class:"ax"},s);E("text",{x:(L+W-R)/2,y:H-4,"text-anchor":"middle"},s,xlab);if(ylab)E("text",{transform:`translate(12,${(H-B+T)/2}) rotate(-90)`,"text-anchor":"middle"},s,ylab);
+ return{s,X,Y,W,H,B,T,L,R}}
+const linePath=(pts,X,Y)=>pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+function marker(s,shape,x,y,r,fill,stroke,open){const sw=css("--surface");let e;if(shape==="sq")e=E("rect",{x:x-r,y:y-r,width:2*r,height:2*r,rx:1.5},s);else if(shape==="di")e=E("path",{d:`M${x},${y-r*1.3}L${x+r*1.3},${y}L${x},${y+r*1.3}L${x-r*1.3},${y}Z`},s);else if(shape==="tri")e=E("path",{d:`M${x},${y-r*1.25}L${x+r*1.2},${y+r*.9}L${x-r*1.2},${y+r*.9}Z`},s);else if(shape==="x"){e=E("path",{d:`M${x-r},${y-r}L${x+r},${y+r}M${x+r},${y-r}L${x-r},${y+r}`,stroke:fill,"stroke-width":2.2,"stroke-linecap":"round"},s);return e}else e=E("circle",{cx:x,cy:y,r},s);if(open){e.setAttribute("fill",sw);e.setAttribute("stroke",fill);e.setAttribute("stroke-width",2)}else{e.setAttribute("fill",fill);e.setAttribute("stroke",stroke||sw);e.setAttribute("stroke-width",2)}return e}
+function proj(lon,lat,W,H){const b=[-125,-66,24.3,49.6],k=Math.cos(38*Math.PI/180),sx=W/((b[1]-b[0])*k),sy=H/(b[3]-b[2]),s=Math.min(sx,sy),ox=(W-(b[1]-b[0])*k*s)/2,oy=(H-(b[3]-b[2])*s)/2;return[ox+(lon-b[0])*k*s,oy+(b[3]-lat)*s]}
+function canvasFit(c,ratio){const W=c.clientWidth||600,H=Math.round(W*ratio),d=Math.min(2,devicePixelRatio||1);c.style.height=H+"px";c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return{x,W,H,d}}
+function drawStates(x,W,H,hi){D.us.forEach(st=>{x.beginPath();st.p.forEach(poly=>poly.forEach(rg=>{rg.forEach((pt,i)=>{const[a,b]=proj(pt[0],pt[1],W,H);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()}));x.fillStyle=st.fia?(hi||"rgba(160,132,234,.05)"):"rgba(255,255,255,.012)";x.fill();x.strokeStyle=st.fia?"rgba(200,210,230,.24)":"rgba(200,210,230,.08)";x.lineWidth=st.fia?.9:.6;x.stroke()})}
+
+// ===== hero =====
+const HERO={raf:0,t0:0,done:false};
+const T1=1700,T2=3300,T3=5600;
+function heroLayout(){const c=$("heroMap"),{x,W,H,d}=canvasFit(c,.6);HERO.ctx=x;HERO.W=W;HERO.H=H;const h=D.hero;HERO.pts=h.lon.map((lo,i)=>proj(lo,h.lat[i],W,H));
+ const b=document.createElement("canvas");b.width=W*d;b.height=H*d;const bx=b.getContext("2d");bx.scale(d,d);drawStates(bx,W,H);HERO.bg=b;HERO.d=d;
+ HERO.sel=h.inside.map((v,i)=>v==null?-1:i).filter(i=>i>=0).sort((a,b)=>h.rank[a]-h.rank[b]);HERO.n=h.rank.length}
+function heroFrame(t){const{ctx:x,W,H,pts}=HERO,h=D.hero;x.clearRect(0,0,W,H);x.drawImage(HERO.bg,0,0,W,H);
+ const sx=W*ease(Math.min(1,t/T1))*1.05;
+ for(let i=0;i<HERO.n;i++){const[a,b]=pts[i];if(a>sx)continue;const fade=Math.min(1,(sx-a)/60),v=1-h.rank[i]/HERO.n;x.globalAlpha=fade*(.16+.62*Math.pow(v,1.6));x.fillStyle=v>.8?"#cfe0f0":"#9fb3c8";x.fillRect(a-1,b-1,2,2)}
+ x.globalAlpha=1;
+ if(t<T1){const g=x.createLinearGradient(sx-40,0,sx,0);g.addColorStop(0,"rgba(160,132,234,0)");g.addColorStop(1,"rgba(160,132,234,.35)");x.fillStyle=g;x.fillRect(sx-40,0,40,H)}
+ const p2=Math.max(0,Math.min(1,(t-T1)/(T2-T1))),lit=Math.floor(p2*HERO.sel.length);
+ const p3=Math.max(0,Math.min(1,(t-T2)/(T3-T2))),judged=Math.floor(p3*HERO.sel.length);let inside=0;
+ x.save();x.shadowColor="rgba(244,241,234,.85)";x.shadowBlur=8;x.fillStyle=css("--sel");
+ for(let k=0;k<lit;k++){const i=HERO.sel[k],[a,b]=pts[i];x.beginPath();x.arc(a,b,2.6,0,6.3);x.fill()}x.restore();
+ x.lineWidth=1.5;x.strokeStyle=css("--miss");
+ for(let k=0;k<judged;k++){const i=HERO.sel[k];if(h.inside[i]===1){inside++;continue}const[a,b]=pts[i];x.beginPath();x.arc(a,b,5.6,0,6.3);x.stroke()}
+ const C=D.heroCov,ph=t<T1?0:t<T2?1:2;
+ $("hAll").textContent=(C.all*Math.min(1,t/T1)).toFixed(2);$("hSel").textContent=t<T2?"–":(C.sel*p3).toFixed(2);
+ $("stepN").textContent=(ph+1)+"/3";
+ $("stepT").textContent=ph===0?"A machine-learning map ranks 3,000 forest plots by predicted biomass":ph===1?"A rule selects the 150 plots the map ranks highest (top 5%)":(p3<1?`Checking split conformal 90% intervals… ${inside} of ${judged} inside`:`${inside} of these 150 plots inside their 90% interval in this split`)}
+function heroPlay(){cancelAnimationFrame(HERO.raf);if(RM){heroFrame(T3+1);return}HERO.t0=performance.now();const f=n=>{const t=n-HERO.t0;heroFrame(t);if(t<=T3+50)HERO.raf=requestAnimationFrame(f)};HERO.raf=requestAnimationFrame(f)}
+
+// ===== reveal, nav, progress =====
+function initChrome(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+ const links=[...document.querySelectorAll("nav a.l")],secs=links.map(a=>document.querySelector(a.getAttribute("href")));
+ addEventListener("scroll",()=>{const h=document.documentElement;$("prog").style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+"%";let on=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)on=i});links.forEach((a,i)=>a.classList.toggle("on",i===on))},{passive:true})}
+
+// ===== 02 evidence =====
+const PREV={base:"Split CP",map:"random forest"};
+const BASES=["Split CP","Normalized CP","CQR","BY-adjusted CP","GeoCP","LSCP","RLCP","Regression kriging","QRF","Bootstrap"];
+function drawPrev(){const el=$("prevPlot");el.innerHTML="";const rows=D.order.filter(ds=>D.prev.some(d=>d.ds===ds&&d.map===PREV.map));const get=(ds,m)=>D.prev.find(d=>d.ds===ds&&d.m===m&&d.map===PREV.map);
+ const W=el.clientWidth||520,rh=30,top=20,H=rows.length*rh+top+36,L=Math.min(178,W*.37),R=12,x0=.3,x1=1,X=v=>L+(Math.max(x0,v)-x0)/(x1-x0)*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Coverage at the selected units by data source for three methods"},el);
+ E("rect",{x:X(x0),y:top-4,width:X(.85)-X(x0),height:rows.length*rh+4,fill:"rgba(255,90,95,.055)",rx:6},s);E("text",{x:X(x0)+6,y:top-8,class:"num"},s,"below 0.85");
+ thin([.3,.4,.5,.6,.7,.8,.9,1],W-L-R).forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:top-4,y2:top+rows.length*rh,class:"gl"},s);E("text",{x:X(v),y:top+rows.length*rh+15,"text-anchor":"middle",class:"num"},s,v.toFixed(1))});
+ E("line",{x1:X(.9),x2:X(.9),y1:top-4,y2:top+rows.length*rh,stroke:css("--ink2"),"stroke-width":1.2,"stroke-dasharray":"4 3"},s);
+ E("text",{x:(L+W-R)/2,y:H-3,"text-anchor":"middle"},s,"Coverage of 90% intervals at the selected 5%");
+ const ser=[[PREV.base,famCol(PREV.base),5,0],["JOMI",css("--blue"),5,-5],["RegionCP (ours)",css("--violet"),6,5]];
+ rows.forEach((ds,i)=>{const y=top+i*rh+rh/2,any=get(ds,"JOMI")||get(ds,PREV.base);const arrow=any&&any.rule.startsWith("bottom")?"↓":"↑";const t=E("text",{x:0,y:y+4},s,`${arrow} ${D.labels[ds]}`);if(i%2===0)E("rect",{x:0,y:y-rh/2,width:W,height:rh,fill:"rgba(255,255,255,.012)"},s).parentNode.insertBefore(s.lastChild,s.firstChild);
+  ser.forEach(([m,col,r,dy])=>{const d=get(ds,m);if(!d)return;const c=marker(s,"ci",X(d.c),y+dy,r,col);if(d.c<x0)E("text",{x:X(x0)-2,y:y+4,"text-anchor":"end",class:"num"},s,"◂");hover(c,`<b>${D.labels[ds]}</b> · ${m}<br>coverage ${fmt(d.c,3)} (95% CI ${fmt(d.lo,3)}–${fmt(d.hi,3)})${d.inf>0?`<br>${pct(d.inf)} infinite intervals`:""}`)})});
+ // stats over both maps
+ const cnt=m=>{const a=D.prev.filter(d=>d.m===m);return[a.filter(d=>d.c<.85).length,a.length]};
+ $("prevStats").innerHTML=ser.map(([m,col])=>{const[k,n]=cnt(m);return`<div class="stat"><b>${k} <small style="font-size:14px;color:var(--ink3)">of ${n}</small></b><span><i class="sw" style="background:${col};margin-right:5px;vertical-align:-1px"></i>${m}: settings below 0.85</span></div>`}).join("");
+ $("prevLegend").innerHTML=ser.map(([m,col])=>`<span><i class="sw" style="background:${col}"></i>${m}</span>`).join("")+`<span><i class="sw dash"></i>Target 0.90</span>`;
+ $("prevTab").innerHTML=`<table><thead><tr><th>Setting</th>${ser.map(x=>`<th class="n">${x[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(ds=>`<tr><td>${D.labels[ds]}</td>${ser.map(([m])=>{const d=get(ds,m);return`<td class="n">${d?fmt(d.c,3):"–"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
+const SH={p:20,dir:"top",shown:null,anim:0,play:false};
+const SMETH=[["Normalized CP","--grey"],["GeoCP","--orange"],["JOMI","--blue"],["RegionCP (ours)","--violet"]];
+function drawStrict(from,to,k){const el=$("strictPlot");el.innerHTML="";const rows=D.order.filter(ds=>D.strict.some(d=>d.ds===ds));const W=el.clientWidth||520,rh=25,H=rows.length*rh+34,L=Math.min(170,W*.36),R=12,x0=.2,X=v=>L+(Math.max(x0,v)-x0)/(1-x0)*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Coverage by data source and method as the selected share shrinks"},el);
+ [.2,.4,.6,.8,1].forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:rows.length*rh,class:"gl"},s);E("text",{x:X(v),y:rows.length*rh+15,"text-anchor":"middle",class:"num"},s,v.toFixed(1))});
+ E("line",{x1:X(.9),x2:X(.9),y1:0,y2:rows.length*rh,stroke:css("--ink2"),"stroke-width":1.2,"stroke-dasharray":"4 3"},s);E("text",{x:(L+W-R)/2,y:H-3,"text-anchor":"middle"},s,"Coverage at the selected places");
+ const at=(p,ds,m)=>D.strict.find(d=>d.p===p&&d.dir===SH.dir&&d.ds===ds&&d.m===m);
+ rows.forEach((ds,i)=>{const y=i*rh+rh/2;E("text",{x:0,y:y+4},s,D.labels[ds]);SMETH.forEach(([m,v])=>{const a=at(from,ds,m),b=at(to,ds,m);if(!b)return;const A=a||b,val=A.c+(b.c-A.c)*k;const c=marker(s,"ci",X(val),y,m.startsWith("Region")?6:5,css(v));hover(c,`<b>${D.labels[ds]}</b> · ${m}<br>${to}% selected: coverage ${fmt(b.c,3)}${b.inf>0?`<br>${pct(b.inf)} infinite`:""}`)})})}
+function goStrict(to){const from=SH.shown??to;SH.p=to;setSeg("strictShare",to);const id=++SH.anim;animate(from===to?1:850,k=>{if(id===SH.anim)drawStrict(from,to,k)},()=>{SH.shown=to})}
+
+// ===== 03 why =====
+const CURSE_LAB={all:"All test units",carbon:"Carbon: top 6, smooth map",carbon_rough:"Carbon: top 6, rough map",aid:"Aid: lowest 2 per country",flood:"Flood relief: budget"};
+function drawCurse(){const el=$("cursePlot");el.innerHTML="";const rows=D.curse;const W=el.clientWidth||520,rh=46,H=rows.length*rh+40,L=Math.min(172,W*.35),R=12,lo=Math.log2(.25),hi=Math.log2(4),X=v=>L+(Math.log2(v)-lo)/(hi-lo)*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Needed half-width relative to the interval used, by decision"},el);
+ [.25,.5,1,2,4].forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:rows.length*rh,class:v===1?"ax":"gl"},s);E("text",{x:X(v),y:rows.length*rh+15,"text-anchor":"middle",class:"num"},s,v===1?"1":v<1?"1/"+(1/v):v+"×")});
+ E("text",{x:X(1)-8,y:H-3,"text-anchor":"end"},s,"← needlessly wide");E("text",{x:X(1)+8,y:H-3},s,"too narrow →");
+ rows.forEach((r,i)=>{const y=i*rh+rh/2,v=Math.max(.25,Math.min(4,r.need)),col=css(v>=1?"--d1":"--d3");E("text",{x:0,y:y-2},s,CURSE_LAB[r.g]||r.lab);E("text",{x:0,y:y+13,class:"num"},s,`coverage ${fmt(r.c)}`);
+  const b=E("rect",{x:Math.min(X(1),X(v)),y:y-9,width:0,height:18,rx:4,fill:col},s);const w=Math.abs(X(v)-X(1));animate(900,k=>{b.setAttribute("width",w*k);if(v<1)b.setAttribute("x",X(1)-w*k)});
+  E("text",{x:v>=1?X(v)+6:X(v)-6,y:y+4,"text-anchor":v>=1?"start":"end",class:"ink"},s,(v>=1?"×":"×")+fmt(r.need));
+  hover(b,`<b>${CURSE_LAB[r.g]||r.lab}</b><br>coverage ${fmt(r.c,3)}; 90% coverage needs ${fmt(r.need)} times the half-width used<br>missed above ${pct(r.above)}, below ${pct(r.below)}`)})}
+// synthetic lab (as in the 2026-11-05 page)
+const N=1500;let world=null,cur=null,acc=null,running=0,seedN=1,relCanvas=null;
+const relief=(x,y)=>Math.exp(-((x-.68)**2+(y-.58)**2)/(2*.17**2))+.55*Math.exp(-((x-.22)**2+(y-.30)**2)/(2*.12**2))+.18*Math.exp(-((x-.25)**2+(y-.82)**2)/(2*.1**2));
+const regionOf=(x,y)=>Math.max(0,Math.min(4,Math.floor(5*(x+.05*Math.sin(6.3*y)))));
+function makeWorld(g){const r=rng(2027);const w={x:new Float64Array(N),y:new Float64Array(N),mu:new Float64Array(N),t:new Float64Array(N),s:new Float64Array(N),g:new Int32Array(N),c:new Float64Array(N)};
+ for(let i=0;i<N;i++){const x=r(),y=r(),f=relief(x,y),z=normal(r);w.x[i]=x;w.y[i]=y;w.mu[i]=f+1e-7*r();w.s[i]=.05+g*f*f;w.t[i]=f+w.s[i]*z;w.g[i]=regionOf(x,y);w.c[i]=1+2.2*Math.hypot(x-.5,y-.5)}return w}
+function selectRule(rule,w,A,T,share){
+ if(rule==="top"||rule==="bottom"){const sg=rule==="top"?1:-1,K=Math.max(1,Math.round(share*T.length));const o=T.slice().sort((a,b)=>sg*(w.mu[b]-w.mu[a]));const th=sg*w.mu[o[K]];const R=A.filter(i=>sg*w.mu[i]>th);return{S:o.slice(0,K),R:()=>R,sets:1}}
+ if(rule==="quota"){const by=[[],[],[],[],[]];for(const i of T)by[w.g[i]].push(i);const allT=[],minusT=[],S=[];const inv=new Map();for(let g=0;g<5;g++){const o=by[g].sort((a,b)=>w.mu[b]-w.mu[a]);const k=Math.max(1,Math.round(share*o.length));allT[g]=k<=o.length?w.mu[o[k-1]]:-Infinity;minusT[g]=k<o.length?w.mu[o[k]]:-Infinity;for(let q=0;q<Math.min(k,o.length);q++){S.push(o[q]);inv.set(o[q],g)}}
+  const cache={};return{S,R:j=>{const g=inv.get(j);if(!cache[g])cache[g]=A.filter(i=>w.mu[i]>(w.g[i]===g?minusT[g]:allT[w.g[i]]));return cache[g]},sets:5}}
+ const ratio=i=>(w.mu[i]+.1)/w.c[i];const o=T.slice().sort((a,b)=>ratio(b)-ratio(a));let tot=0;for(const i of T)tot+=w.c[i];const B=share*tot;const S=[];let cum=0;for(const i of o){cum+=w.c[i];if(cum<=B)S.push(i);else break}
+ const asc=o.slice().reverse(),rs=asc.map(ratio),suf=new Float64Array(asc.length+1);for(let k=asc.length-1;k>=0;k--)suf[k]=suf[k+1]+w.c[asc[k]];
+ const above=A.map(i=>{const v=ratio(i);let lo=0,hi=rs.length;while(lo<hi){const m=(lo+hi)>>1;if(rs[m]<=v)lo=m+1;else hi=m}return suf[lo]});
+ return{S,R:j=>{const rj=ratio(j),cj=w.c[j];return A.filter((i,k)=>above[k]-(rj>ratio(i)?cj:0)+w.c[i]<=B)},sets:S.length}}
+function trial(w,par,seed){const r=rng(seed),p=shuffle(N,r),A=p.slice(0,par.n),T=p.slice(par.n);
+ const scale=par.scaled?(i=>w.s[i]):(()=>1);const score=i=>Math.abs(w.t[i]-w.mu[i])/scale(i);
+ const qs=jomiQ(A.map(score));const sel=selectRule(par.rule,w,A,T,par.share);
+ let covAll=0;for(const i of T)if(score(i)<=qs)covAll++;
+ const units=[];let cs=0,cj=0,inf=0,rs=0,wj=0,wj0=0;const seen=new Map();
+ for(const j of sel.S){const R=sel.R(j);let q=seen.get(R);if(q===undefined){q=jomiQ(R.map(score));if(sel.sets<50)seen.set(R,q)}const e=score(j);
+  if(e<=qs)cs++;if(e<=q)cj++;if(!Number.isFinite(q))inf++;else{wj+=q*scale(j);wj0+=qs*scale(j)}rs+=R.length;units.push({j,e:(w.t[j]-w.mu[j])/scale(j),q,mu:w.mu[j]})}
+ return{A,T,S:sel.S,R:sel.S.length?sel.R(sel.S[0]):[],qs,units,covAll:covAll/T.length,k:sel.S.length,cs,cj,inf,rs,wj,wj0}}
+function buildRelief(cw,ch){const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d"),im=x.createImageData(cw,ch);const hx=s=>{s=s.replace("#","");return[0,2,4].map(i=>parseInt(s.slice(i,i+2),16))};const a=hx(css("--relief-a")),b=hx(css("--relief-b"));const lv=9;
+ for(let py=0;py<ch;py++)for(let px=0;px<cw;px++){const v=Math.min(1,relief(px/cw,1-py/ch)/1.02),t=Math.floor(v*lv)/lv,q=(px+py*cw)*4;for(let k=0;k<3;k++)im.data[q+k]=a[k]+(b[k]-a[k])*t;im.data[q+3]=255}
+ x.putImageData(im,0,0);x.strokeStyle=css("--contour");x.globalAlpha=.6;x.lineWidth=.7;
+ const G=150,GY=Math.round(G*ch/cw);for(let l=1;l<lv;l++){const Lv=l/lv*1.02;x.beginPath();for(let gy=0;gy<GY;gy++)for(let gx=0;gx<G;gx++){const P=[[gx/G,gy/GY],[(gx+1)/G,gy/GY],[(gx+1)/G,(gy+1)/GY],[gx/G,(gy+1)/GY]];const V=P.map(p=>relief(p[0],1-p[1]));const pts=[];for(let e=0;e<4;e++){const u=V[e],w=V[(e+1)%4];if((u<Lv)!==(w<Lv)){const f=(Lv-u)/(w-u),a0=P[e],b0=P[(e+1)%4];pts.push([a0[0]+f*(b0[0]-a0[0]),a0[1]+f*(b0[1]-a0[1])])}}if(pts.length>=2){x.moveTo(pts[0][0]*cw,pts[0][1]*ch);x.lineTo(pts[1][0]*cw,pts[1][1]*ch)}}x.stroke()}
+ x.globalAlpha=1;return c}
+function drawMap(){const c=$("map");if(!cur)return;const{x,W,H,d}=canvasFit(c,.62);if(!relCanvas||relCanvas.width!==Math.round(W*d))relCanvas=buildRelief(Math.round(W*d),Math.round(H*d));x.drawImage(relCanvas,0,0,W,H);
+ const px=i=>[world.x[i]*W,(1-world.y[i])*H],sheet=css("--surface");
+ x.fillStyle=css("--ink3");x.globalAlpha=.8;for(const i of cur.T){const[a,b]=px(i);x.beginPath();x.arc(a,b,1.4,0,6.3);x.fill()}x.globalAlpha=1;
+ const inR=new Set(cur.R);x.lineWidth=1;x.strokeStyle=css("--ink2");for(const i of cur.A){if(inR.has(i))continue;const[a,b]=px(i);x.beginPath();x.arc(a,b,2.2,0,6.3);x.stroke()}
+ for(const i of cur.R){const[a,b]=px(i);x.beginPath();x.arc(a,b,3.6,0,6.3);x.fillStyle=css("--ref");x.fill();x.strokeStyle=sheet;x.stroke()}
+ for(const i of cur.S){const[a,b]=px(i);x.beginPath();x.arc(a,b,4,0,6.3);x.fillStyle=css("--sel");x.fill();x.strokeStyle=sheet;x.stroke()}}
+function par(){return{rule:$("rule").value,share:+$("share").value/100,n:+$("audit").value,scaled:$("score").value==="scaled"}}
+function resetAcc(){acc={t:0,all:0,k:0,cs:0,cj:0,inf:0,rs:0,wj:0,wj0:0}}
+function add(t){acc.t++;acc.all+=t.covAll;acc.k+=t.k;acc.cs+=t.cs;acc.cj+=t.cj;acc.inf+=t.inf;acc.rs+=t.rs;acc.wj+=t.wj;acc.wj0+=t.wj0}
+function hbars(el,rows,extra){el.innerHTML="";const W=el.clientWidth||420,lw=Math.min(170,W*.4),H=rows.length*30+22;const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img"},el),X=v=>lw+v*(W-lw-46);
+ rows.forEach((r,i)=>{const y=i*30;E("text",{x:0,y:y+16},s,r[0]);E("rect",{x:lw,y:y+5,width:X(1)-lw,height:16,fill:"rgba(255,255,255,.04)",rx:4},s);const b=E("rect",{x:lw,y:y+5,width:Math.max(0,X(r[1])-lw),height:16,fill:r[2],rx:4},s);E("text",{x:X(1)+6,y:y+17,class:"num"},s,fmt(r[1]));hover(b,r[3]||`${r[0]}: ${fmt(r[1],3)}`)});
+ E("line",{x1:X(.9),x2:X(.9),y1:0,y2:rows.length*30,stroke:css("--ink2"),"stroke-width":1.2,"stroke-dasharray":"4 3"},s);E("text",{x:X(.9),y:H-4,"text-anchor":"middle",class:"num"},s,"target 0.90")}
+function drawBars(){hbars($("bars"),[["Split CP, all candidates",acc.all/acc.t,css("--grey"),`Split CP over all candidates: ${fmt(acc.all/acc.t,3)} over ${acc.t} audits`],["Split CP, selected",acc.cs/acc.k,css("--d1"),`Split CP at the selected places: ${fmt(acc.cs/acc.k,3)}`],["JOMI, selected",acc.cj/acc.k,css("--blue"),`JOMI at the selected places: ${fmt(acc.cj/acc.k,3)}`]]);
+ $("sInf").textContent=Math.round(100*acc.inf/acc.k)+"%";$("sR").textContent=int(acc.rs/acc.k);$("sW").textContent=acc.wj0?fmt(acc.wj/acc.wj0,1)+"×":"–";$("runs").textContent=int(acc.t)+" audits so far"}
+function drawErrs(){const el=$("errs");el.innerHTML="";if(!cur)return;const W=el.clientWidth||420,H=160,L=40,B=20;const u=cur.units.slice().sort((a,b)=>a.mu-b.mu);const lim=Math.max(1e-6,cur.qs*1.6,...u.map(a=>Math.abs(a.e)))*1.08;const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Errors at selected places against intervals"},el);const X=i=>L+(i+.5)/Math.max(u.length,1)*(W-L-6),Y=v=>(H-B)/2-v/lim*(H-B)/2+2;
+ E("rect",{x:L,y:Y(cur.qs),width:W-L-6,height:Y(-cur.qs)-Y(cur.qs),fill:css("--band")},s);E("line",{x1:L,x2:W-6,y1:Y(0),y2:Y(0),class:"ax"},s);E("text",{x:L-6,y:Y(0)+4,"text-anchor":"end",class:"num"},s,"0");
+ E("text",{x:0,y:12},s,par().scaled?"Error / spread":"Error");E("text",{x:L,y:H-4},s,"Selected places, lowest to highest prediction");
+ const bw=Math.max(1.5,Math.min(3,(W-L)/u.length*.3));u.forEach((a,i)=>{const fin=Number.isFinite(a.q),t=fin?Math.min(lim,a.q):lim;E("line",{x1:X(i),x2:X(i),y1:Y(t),y2:Y(-t),stroke:css("--ref"),"stroke-width":bw,opacity:fin?.8:.3},s);const out=Math.abs(a.e)>cur.qs;const c=E("circle",{cx:X(i),cy:Y(Math.max(-lim,Math.min(lim,a.e))),r:3.2,fill:out?css("--miss"):css("--ink2"),stroke:css("--surface"),"stroke-width":1},s);hover(c,`Error ${fmt(a.e)}. Split CP ±${fmt(cur.qs)}; JOMI ±${fmt(a.q)}.`)})}
+function newAudit(){cur=trial(world,par(),seedN++);drawMap();drawErrs()}
+function runMany(n){const id=++running;let left=n;const p=par();const step=()=>{if(id!==running)return;const t0=performance.now();while(left>0&&performance.now()-t0<14){add(trial(world,p,seedN++));left--}drawBars();if(left>0)setTimeout(step,0)};step()}
+function refresh(){$("shareO").textContent=$("share").value+"%";$("auditO").textContent=int(+$("audit").value);$("growthO").textContent=(+$("growth").value/100).toFixed(2);world=makeWorld(+$("growth").value/100*.55);resetAcc();add(trial(world,par(),seedN++));newAudit();drawBars();runMany(240)}
+
+// ===== 04 swap =====
+const sw={K:3,pick:null,cand:[.08,.17,.24,.33,.41,.47,.55,.62,.68,.74,.81,.89,.95],aud:[.05,.13,.21,.3,.38,.44,.52,.58,.65,.71,.78,.85,.92]};
+function drawSwap(){const el=$("swapPlot");el.innerHTML="";const W=el.clientWidth||520,H=170,L=W<520?62:84,R=10,yC=44,yA=H-58;const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Candidates and audited places ordered by predicted value"},el);const X=v=>L+v*(W-L-R);
+ const K=sw.K,sorted=sw.cand.slice().sort((a,b)=>b-a),theta=sorted[K],selSet=new Set(sorted.slice(0,K));
+ E("text",{x:0,y:yC+4},s,"Candidates");E("text",{x:0,y:yA+4},s,"Audited");E("line",{x1:L,x2:W-R,y1:yC,y2:yC,class:"gl"},s);E("line",{x1:L,x2:W-R,y1:yA,y2:yA,class:"gl"},s);E("line",{x1:L,x2:W-R,y1:H-22,y2:H-22,class:"ax"},s);E("text",{x:(L+W-R)/2,y:H-5,"text-anchor":"middle"},s,"Predicted value, low to high →");
+ E("line",{x1:X(theta),x2:X(theta),y1:yC-24,y2:H-22,stroke:css("--ink2"),"stroke-width":1.2,"stroke-dasharray":"3 3"},s);E("text",{x:X(theta)-6,y:14,"text-anchor":"end",class:"num"},s,"first candidate left out");
+ if(X(theta)<W-R)E("rect",{x:X(theta),y:yA-16,width:W-R-X(theta),height:32,rx:8,fill:"rgba(44,108,201,.10)"},s);
+ sw.cand.forEach(v=>{E("circle",{cx:X(v),cy:yC,r:selSet.has(v)?8:5,fill:selSet.has(v)?css("--sel"):css("--ink3"),stroke:css("--surface"),"stroke-width":2},s)});
+ sw.aud.forEach((v,i)=>{const inR=v>theta,g=E("g",{tabindex:0,role:"button","aria-label":`Audited place at ${v}`,style:"cursor:pointer"},s),isP=sw.pick===i;E("circle",{cx:X(v),cy:yA,r:isP?9:7,fill:inR?css("--ref"):css("--surface"),stroke:inR?css("--surface"):css("--ink2"),"stroke-width":isP?2.5:1.5},g);E("circle",{cx:X(v),cy:yA,r:15,fill:"transparent"},g);const act=()=>{sw.pick=i;drawSwap()};g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}})});
+ if(sw.pick!==null){const v=sw.aud[sw.pick],j=sorted[0];E("path",{d:`M${X(v)},${yA-9} C${X(v)},${(yA+yC)/2} ${X(j)},${(yA+yC)/2} ${X(j)},${yC+9}`,fill:"none",stroke:css("--ink"),"stroke-width":1.5,"stroke-dasharray":"2 3"},s);const ok=v>theta;$("swapText").innerHTML=ok?`<b style="color:var(--ink)">Passes.</b> Swapped into a selected slot, its prediction would still rank in the top ${K}, so it joins the reference set.`:`<b style="color:var(--ink)">Fails.</b> Swapped into a selected slot, its prediction would fall below the first candidate left out; the rule would not select it, so its error says little about the selected places.`}else $("swapText").textContent="Click an audited place to try the swap. For this rule the answer has a closed form: an audited place passes if its prediction beats the first candidate left out."}
+
+// ===== 05 aid =====
+const CM=["Split CP (default)","Normalized CP","GeoCP","Regression kriging","QRF","JOMI","RegionCP (ours)"],CS={m:"Split CP (default)",prev:null,anim:0};
+function drawCtry(t){const el=$("ctryMap");const W=el.clientWidth||520,H=Math.round(W*.92);el.innerHTML="";const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Map of Africa coloured by coverage in each country"},el);const b=[-18,52,-35,38],sc=Math.min(W/(b[1]-b[0]),H/(b[3]-b[2])),ox=(W-(b[1]-b[0])*sc)/2,P=(lo,la)=>[ox+(lo-b[0])*sc,(b[3]-la)*sc];
+ const val=m=>{const o={};D.aidCountry.filter(d=>d.m===m).forEach(d=>o[d.iso]=d);return o},A=val(CS.prev||CS.m),B=val(CS.m);
+ D.africa.forEach(c=>{const d=c.p.map(poly=>poly.map(rg=>rg.map((pt,i)=>(i?"L":"M")+P(pt[0],pt[1]).map(v=>v.toFixed(1)).join(",")).join("")+"Z").join("")).join("");const a=A[c.iso],bb=B[c.iso];const col=bb?mixHex(binCol(a?a.c:bb.c),binCol(bb.c),t):css("--wash");const p=E("path",{d,fill:col,stroke:css("--bg"),"stroke-width":.8},s);if(bb)hover(p,`<b>${bb.n}</b><br>${CS.m}: coverage ${fmt(bb.c,3)}<br>${int(bb.k)} selected villages over 100 splits`);else hover(p,`${c.n}: no DHS data`)});
+ const vals=Object.values(B).map(d=>d.c);E("text",{x:6,y:H-28,class:"ink b"},s,`${CS.m}`);E("text",{x:6,y:H-10},s,`${vals.filter(v=>v<.85).length} of ${vals.length} countries below 0.85 · ${vals.filter(v=>v>=.97).length} at 0.97 or above`);
+ setSeg("ctryBtns",CS.m);
+ const rows=D.aidCountry.filter(d=>d.m===CS.m).sort((a,b)=>a.c-b.c);$("ctryTab").innerHTML=`<table><thead><tr><th>Country</th><th class="n">Coverage</th><th class="n">Selected (pooled)</th></tr></thead><tbody>${rows.map(d=>`<tr><td>${d.n}</td><td class="n">${fmt(d.c,3)}</td><td class="n">${int(d.k)}</td></tr>`).join("")}</tbody></table>`}
+function goCtry(m){CS.prev=CS.m;CS.m=m;const id=++CS.anim;animate(650,k=>{if(id===CS.anim)drawCtry(k)})}
+function drawWidth(){const el=$("widthPlot");el.innerHTML="";const rows=D.aidMethods.slice().sort((a,b)=>b.wj-a.wj);const W=el.clientWidth||460,rh=30,H=rows.length*rh+30,L=Math.min(150,W*.34),R=W<460?52:70,X=v=>L+v/2*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Interval width relative to JOMI by method"},el);
+ [0,.5,1,1.5,2].forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:rows.length*rh,class:v===1?"ax":"gl"},s);E("text",{x:X(v),y:rows.length*rh+15,"text-anchor":"middle",class:"num"},s,v+"×")});
+ E("text",{x:W-R+8,y:-2,class:"num"},s,"coverage");
+ rows.forEach((r,i)=>{const y=i*rh+rh/2,col=famCol(r.m);E("text",{x:0,y:y+4,class:r.m.includes("ours")?"ink b":""},s,r.m.replace(" (default)",""));const b=E("rect",{x:L,y:y-8,width:0,height:16,rx:4,fill:col},s);animate(900,k=>b.setAttribute("width",(X(r.wj)-L)*k));E("text",{x:X(r.wj)-6,y:y+4,"text-anchor":"end",class:"num",style:"fill:#0b0b12;font-weight:700"},s,fmt(r.wj)+"×");E("text",{x:W-R+8,y:y+4,class:"num"},s,fmt(r.c));hover(b,`<b>${r.m}</b><br>mean width ${fmt(r.w,3)} (${fmt(r.wj)}× JOMI)<br>coverage ${fmt(r.c,3)} (${fmt(r.lo,3)}–${fmt(r.hi,3)})`)})}
+function drawFdr(){const el=$("fdrPlot");el.innerHTML="";const rows=D.aidFdr;const W=el.clientWidth||460,rh=30,H=rows.length*rh+30,L=Math.min(170,W*.4),R=40,X=v=>L+v/.3*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"False discovery rate by funding rule"},el);
+ [0,.1,.2,.3].forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:rows.length*rh,class:"gl"},s);E("text",{x:X(v),y:rows.length*rh+15,"text-anchor":"middle",class:"num"},s,v.toFixed(1))});
+ const colOf=r=>r.rule.includes("RegionCP")?css("--violet"):r.rule.includes("JOMI")||r.rule.startsWith("cfBH")?css("--blue"):css("--ink2");
+ rows.forEach((r,i)=>{const y=i*rh+rh/2;E("text",{x:0,y:y+4},s,r.rule);const b=E("rect",{x:L,y:y-8,width:Math.max(1,X(r.fdr)-L),height:16,rx:4,fill:colOf(r),opacity:r.rule.startsWith("cfBH")?.75:1},s);E("line",{x1:X(r.fdr-1.96*r.fdrSe),x2:X(r.fdr+1.96*r.fdrSe),y1:y,y2:y,stroke:css("--ink"),"stroke-width":1.2},s);E("text",{x:X(r.fdr+1.96*r.fdrSe)+6,y:y+4,class:"num"},s,fmt(r.fdr,3));
+  const q=r.rule.match(/q = ([0-9.]+)/);if(q)E("line",{x1:X(+q[1]),x2:X(+q[1]),y1:y-12,y2:y+12,stroke:css("--ink"),"stroke-width":1.5,"stroke-dasharray":"3 2"},s);
+  hover(b,`<b>${r.rule}</b><br>FDR ${fmt(r.fdr,3)} ± ${fmt(1.96*r.fdrSe,3)}<br>eligible villages reached ${pct(r.reached)}<br>funded ${fmt(r.funded,1)} of ${fmt(r.eligible,1)} eligible per split${r.none>0?`<br>no village funded in ${pct(r.none)} of splits`:""}`)});
+ E("text",{x:(L+W-R)/2,y:H-2,"text-anchor":"middle"},s,"False discovery rate")}
+function drawFloor(){const c=chart($("floorPlot"),{H:300,xs:[.35,1],ys:[.35,1],xt:[.4,.6,.8,1],yt:[.4,.6,.8,1],fx:v=>v.toFixed(1),fy:v=>v.toFixed(1),xlab:"Floor guaranteed for the country (Theorem 1)",ylab:"Coverage observed"});
+ E("path",{d:`M${c.X(.35)},${c.Y(.35)}L${c.X(1)},${c.Y(1)}L${c.X(.35)},${c.Y(1)}Z`,fill:"rgba(160,132,234,.06)"},c.s);E("line",{x1:c.X(.35),y1:c.Y(.35),x2:c.X(1),y2:c.Y(1),stroke:css("--ink3"),"stroke-width":1.2},c.s);E("text",{x:c.X(.38),y:c.Y(.97),class:"num"},c.s,"floor holds");
+ E("line",{x1:c.L,x2:c.W-c.R,y1:c.Y(.9),y2:c.Y(.9),stroke:css("--ink2"),"stroke-dasharray":"4 3"},c.s);
+ D.aidFloor.forEach(d=>{const m=marker(c.s,"ci",c.X(d.f),c.Y(d.c),5.5,css("--violet"));hover(m,`<b>${d.n}</b><br>floor ${fmt(d.f)}, coverage ${fmt(d.c)}<br>${d.k} villages selected per audit`)});
+ $("floorTab").innerHTML=`<table><thead><tr><th>Country</th><th class="n">Selected</th><th class="n">Floor</th><th class="n">Coverage</th></tr></thead><tbody>${D.aidFloor.slice().sort((a,b)=>a.f-b.f).map(d=>`<tr><td>${d.n}</td><td class="n">${d.k}</td><td class="n">${fmt(d.f)}</td><td class="n">${fmt(d.c)}</td></tr>`).join("")}</tbody></table>`}
+
+// ===== 06 carbon =====
+const CSER=[["Map total, no deduction","--ink2","x",false,""],["Protocol rule, map error layer","--red","di",false,""],["Protocol rule, survey-calibrated estimate","--aqua","sq",false,""],["Fixed deciles, same formula","--grey","tri",false,"5 4"],["Protocol rule, selection-aware estimate (ours)","--violet","ci",false,""],["Exact selection-aware bound (ours)","--violet","ci",true,"5 4"]];
+let RISKMAP="Site attributes";
+function drawCci(){const el=$("cciPlot");el.innerHTML="";const rows=D.carbonCci;const W=el.clientWidth||460,H=300,L=46,R=12,T=26,B=58,bw=Math.min(90,(W-L-R)/rows.length*.5),X=i=>L+(i+.5)*(W-L-R)/rows.length,Y=v=>T+(1-v)*(H-T-B);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Over-crediting risk in the ESA CCI test"},el);
+ [0,.25,.5,.75,1].forEach(v=>{E("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:"gl"},s);E("text",{x:L-7,y:Y(v)+4,"text-anchor":"end",class:"num"},s,v.toFixed(2))});
+ E("line",{x1:L,x2:W-R,y1:Y(1/3),y2:Y(1/3),stroke:css("--ink"),"stroke-width":1.3,"stroke-dasharray":"5 4"},s);E("text",{x:L+4,y:Y(1/3)-6,class:"num"},s,"declared 1/3");
+ rows.forEach((r,i)=>{const ours=r.est.startsWith("Selection"),col=css(ours?"--violet":"--aqua"),x=X(i);const b=E("rect",{x:x-bw/2,y:Y(0),width:bw,height:0,rx:5,fill:col},s);animate(1100,k=>{b.setAttribute("y",Y(r.risk*k));b.setAttribute("height",Y(0)-Y(r.risk*k))});
+  E("line",{x1:x,x2:x,y1:Y(r.risk+r.ci),y2:Y(Math.max(0,r.risk-r.ci)),stroke:css("--ink"),"stroke-width":1.3},s);E("text",{x,y:Y(r.risk+r.ci)-8,"text-anchor":"middle",class:"ink b",style:"font:700 17px var(--mono)"},s,Math.round(r.risk*100)+"%");
+  E("text",{x,y:H-B+18,"text-anchor":"middle",class:"ink"},s,r.sel);E("text",{x,y:H-B+34,"text-anchor":"middle"},s,ours?"selection-aware (ours)":"survey-calibrated, VCS");hover(b,`<b>${r.sel}</b> · ${r.est}<br>risk ${fmt(r.risk,3)} ± ${fmt(r.ci,3)}`)});
+ E("text",{transform:`translate(12,${(H-B+T)/2}) rotate(-90)`,"text-anchor":"middle"},s,"Over-crediting risk")}
+function drawRisk(){const rows=D.carbon.filter(d=>d.map===RISKMAP);const qs=[.005,.01,.02,.05,.1];const c=chart($("riskPlot"),{H:300,xs:[.004,.125],ys:[0,1],xlog:true,xt:qs,yt:[0,.25,.5,.75,1],fx:v=>(v*100)+"%",fy:v=>v.toFixed(2),xlab:"Share of candidates selected (highest predicted)",ylab:"Realized over-crediting risk",R:16});
+ E("line",{x1:c.L,x2:c.W-c.R,y1:c.Y(1/3),y2:c.Y(1/3),stroke:css("--ink"),"stroke-width":1.3,"stroke-dasharray":"5 4"},c.s);E("text",{x:c.W-c.R,y:c.Y(1/3)-6,"text-anchor":"end",class:"num"},c.s,"declared 1/3");
+ const ser=CSER.map(([name,col,shape,open,dash])=>({name,col:css(col),shape,open,dash,pts:qs.map(q=>{const d=rows.find(r=>r.s===name&&Math.abs(r.q-q)<1e-9);return d?[q,d.risk,d]:null}).filter(Boolean)})).filter(z=>z.pts.length);
+ ser.forEach(z=>{E("path",{d:linePath(z.pts,c.X,c.Y),fill:"none",stroke:z.col,"stroke-width":z.name.includes("ours")?2.4:1.6,"stroke-dasharray":z.dash,opacity:.95},c.s)});
+ ser.forEach(z=>z.pts.forEach(p=>marker(c.s,z.shape,c.X(p[0]),c.Y(p[1]),z.name.includes("ours")?4.6:4,z.col,null,z.open)));
+ const r2=rows[0]?rows[0].r2:null;E("text",{x:c.L+6,y:c.T+12,class:"num"},c.s,`held-out R² ${fmt(r2)}`);
+ const hl=E("line",{y1:c.T,y2:c.H-c.B,class:"ax",opacity:0},c.s);const ov=E("rect",{x:c.L,y:c.T,width:c.W-c.L-c.R,height:c.H-c.B-c.T,fill:"transparent"},c.s);
+ ov.addEventListener("pointermove",e=>{const b=c.s.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*c.W;let best=qs[0],bd=1e9;qs.forEach(q=>{const d=Math.abs(c.X(q)-px);if(d<bd){bd=d;best=q}});hl.setAttribute("x1",c.X(best));hl.setAttribute("x2",c.X(best));hl.setAttribute("opacity",1);showTip(e,`<b>Top ${best*100}%</b><br>`+ser.map(z=>{const p=z.pts.find(p=>p[0]===best);return p?`${z.name.replace("Protocol rule, ","")}: <b>${fmt(p[1],3)}</b>`:""}).filter(Boolean).join("<br>"))});ov.addEventListener("pointerleave",()=>{hl.setAttribute("opacity",0);hideTip()});
+ $("riskLegend").innerHTML=ser.map(z=>`<span><svg width="18" height="12" style="display:inline;overflow:visible"><line x1="0" x2="18" y1="6" y2="6" stroke="${z.col}" stroke-width="2" ${z.dash?`stroke-dasharray="${z.dash}"`:""}/></svg>${z.name}</span>`).join("")+`<span><i class="sw dash"></i>Declared 1/3</span>`;
+ $("riskTab").innerHTML=`<table><thead><tr><th>Series</th>${qs.map(q=>`<th class="n">${q*100}%</th>`).join("")}</tr></thead><tbody>${ser.map(z=>`<tr><td>${z.name}</td>${qs.map(q=>{const p=z.pts.find(p=>p[0]===q);return`<td class="n">${p?fmt(p[1],3):"–"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
+function drawUnits(){const el=$("unitPlot");el.innerHTML="";const rows=D.carbonUnits;const W=el.clientWidth||900,rh=26,H=rows.length*rh+40,L=Math.min(330,W*.42),R=60,X=v=>L+v/1.1*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Credited carbon as a share of true carbon"},el);
+ [0,.25,.5,.75,1].forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:rows.length*rh+8,class:v===1?"ax":"gl"},s);E("text",{x:X(v),y:rows.length*rh+23,"text-anchor":"middle",class:"num"},s,v.toFixed(2))});
+ E("text",{x:(L+W-R)/2,y:H-2,"text-anchor":"middle"},s,"Credited carbon / true carbon");
+ let y0=0;rows.forEach((r,i)=>{if(i>0&&r.part!==rows[i-1].part)y0+=8;const y=y0+i*rh+rh/2;const ours=/ours|RegionCP/.test(r.m);const col=r.part==="credit each plot"?(r.m.startsWith("Map")?css("--ink2"):famCol(r.m)):(ours?css("--violet"):r.m.startsWith("Protocol rule, map")?css("--red"):r.m.startsWith("Protocol rule, survey")?css("--aqua"):css("--ink2"));
+  E("text",{x:0,y:y+4,class:ours?"ink b":""},s,(r.part==="credit each plot"?"Each plot · ":"Project total · ")+r.m.replace("Protocol rule, ",""));const b=E("rect",{x:X(0),y:y-7,width:Math.max(1,X(Math.min(1.1,r.cot))-X(0)),height:14,rx:4,fill:col},s);E("text",{x:X(Math.min(1.1,r.cot))+6,y:y+4,class:"num"},s,fmt(r.cot));
+  hover(b,`<b>${r.m}</b><br>credited / true ${fmt(r.cot,3)}${r.over!=null?`<br>plots over-credited ${pct(r.over)}`:""}<br>project over-crediting risk ${fmt(r.risk,3)}`)})}
+
+// ===== 07 regions =====
+const UM=["JOMI","RegionCP (ours)","GeoCP"],US={m:"JOMI",prev:null,anim:0};const ST={AZ:"Arizona",CA:"California",CO:"Colorado",FL:"Florida",ME:"Maine",MO:"Missouri",MT:"Montana",NM:"New Mexico",VT:"Vermont",WA:"Washington"};
+function drawUS(t){const el=$("usMap");const W=el.clientWidth||520,H=Math.round(W*.6);el.innerHTML="";const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"US states coloured by coverage of the selected FIA plots"},el);
+ const v=m=>{const o={};D.stateCov.filter(d=>d.m===m).forEach(d=>o[ST[d.st]]=d);return o},A=v(US.prev||US.m),B=v(US.m);
+ D.us.forEach(st=>{const d=st.p.map(poly=>poly.map(rg=>rg.map((pt,i)=>(i?"L":"M")+proj(pt[0],pt[1],W,H).map(x=>x.toFixed(1)).join(",")).join("")+"Z").join("")).join("");const a=A[st.n],bb=B[st.n];const col=bb?mixHex(binCol(a?a.c:bb.c),binCol(bb.c),t):"rgba(255,255,255,.03)";const p=E("path",{d,fill:col,stroke:css("--bg"),"stroke-width":.8},s);if(bb){hover(p,`<b>${st.n}</b><br>${US.m}: coverage ${fmt(bb.c,3)}<br>${int(bb.k)} selected plots over 100 splits`);const bx=p.getBBox?null:null}});
+ const vals=Object.values(B).map(d=>d.c);E("text",{x:6,y:H-26,class:"ink b"},s,US.m);E("text",{x:6,y:H-8},s,`worst state ${fmt(Math.min(...vals))} · ${vals.filter(x=>x<.85).length} of ${vals.length} below 0.85`);
+ setSeg("usBtns",US.m);
+ const rows=Object.keys(ST).map(k=>({st:ST[k],j:D.stateCov.find(d=>d.st===k&&d.m==="JOMI"),r:D.stateCov.find(d=>d.st===k&&d.m==="RegionCP (ours)"),g:D.stateCov.find(d=>d.st===k&&d.m==="GeoCP")}));
+ $("usTab").innerHTML=`<table><thead><tr><th>State</th><th class="n">GeoCP</th><th class="n">JOMI</th><th class="n">RegionCP</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.st}</td><td class="n">${r.g?fmt(r.g.c,3):"–"}</td><td class="n">${r.j?fmt(r.j.c,3):"–"}</td><td class="n">${r.r?fmt(r.r.c,3):"–"}</td></tr>`).join("")}</tbody></table>`}
+function goUS(m){US.prev=US.m;US.m=m;const id=++US.anim;animate(650,k=>{if(id===US.anim)drawUS(k)})}
+function drawWorst(){const el=$("worstPlot");el.innerHTML="";const dss=D.order.filter(ds=>D.worst.some(d=>d.ds===ds));const W=el.clientWidth||520,rh=27,H=dss.length*rh+36,L=Math.min(172,W*.36),R=44,x0=.45,X=v=>L+(Math.max(x0,v)-x0)/(1-x0)*(W-L-R);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Worst-group coverage, JOMI and RegionCP"},el);
+ thin([.5,.6,.7,.8,.9,1],W-L-R).forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:0,y2:dss.length*rh,class:"gl"},s);E("text",{x:X(v),y:dss.length*rh+15,"text-anchor":"middle",class:"num"},s,v.toFixed(1))});
+ E("line",{x1:X(.9),x2:X(.9),y1:0,y2:dss.length*rh,stroke:css("--ink2"),"stroke-width":1.2,"stroke-dasharray":"4 3"},s);E("text",{x:(L+W-R)/2,y:H-3,"text-anchor":"middle"},s,"Coverage in the worst-covered group");E("text",{x:W-R+8,y:-4,class:"num"},s,"gain");
+ dss.forEach((ds,i)=>{const y=i*rh+rh/2,j=D.worst.find(d=>d.ds===ds&&d.m==="JOMI"),r=D.worst.find(d=>d.ds===ds&&d.m==="RegionCP (ours)");const arrow=ds.startsWith("poverty")?"↓":"↑";E("text",{x:0,y:y+4},s,`${arrow} ${D.labels[ds]}`);if(!j||!r)return;
+  E("line",{x1:X(j.lim),x2:X(j.lim),y1:y-8,y2:y+8,stroke:css("--ink3"),"stroke-width":2},s);
+  const g=r.w-j.w;if(Math.abs(g)>.004)E("rect",{x:Math.min(X(j.w),X(r.w)),y:y-3,width:Math.abs(X(r.w)-X(j.w)),height:6,rx:3,fill:g>0?"rgba(160,132,234,.28)":"rgba(255,90,95,.25)"},s);
+  const a=marker(s,"ci",X(j.w),y,5,css("--blue")),b=marker(s,"ci",X(r.w),y,6.2,css("--violet"));
+  E("text",{x:W-R+8,y:y+4,class:"num"},s,(g>=0?"+":"")+g.toFixed(2));
+  const tt=`<b>${D.labels[ds]}</b> (${j.g} groups)<br>JOMI ${fmt(j.w,3)} · RegionCP ${fmt(r.w,3)}<br>sampling-noise limit ${fmt(j.lim,3)}${r.inf>0?`<br>${pct(r.inf)} infinite intervals (both)`:""}`;hover(a,tt);hover(b,tt)})}
+function drawStateFloor(){const el=$("sfloorPlot");el.innerHTML="";const rows=D.stateFloor.slice().sort((a,b)=>b.share-a.share);const W=el.clientWidth||900,H=250,L=40,R=12,T=14,B=46,gw=(W-L-R)/rows.length,bw=Math.min(22,gw*.32),Y=v=>T+(1-Math.max(0,v))*(H-T-B);
+ const s=E("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":"Guaranteed coverage by state, JOMI-implied and RegionCP floors"},el);
+ [0,.25,.5,.75,.9].forEach(v=>{E("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:v===.9?"ax":"gl","stroke-dasharray":v===.9?"4 3":null},s);E("text",{x:L-7,y:Y(v)+4,"text-anchor":"end",class:"num"},s,v.toFixed(2))});
+ rows.forEach((r,i)=>{const cx=L+(i+.5)*gw;E("text",{x:cx,y:H-B+16,"text-anchor":"middle",class:"ink"},s,r.st);E("text",{x:cx,y:H-B+31,"text-anchor":"middle",class:"num"},s,pct(r.share));
+  [[r.fj,"--blue",-1,"Implied by JOMI"],[r.fr,"--violet",1,"RegionCP floor"]].forEach(([v,col,o,lab])=>{const x=cx+o*(bw/2+1)-bw/2;let e;if(v<=0){e=E("rect",{x,y:Y(.06),width:bw,height:Y(0)-Y(.06),rx:3,fill:"transparent",stroke:css("--ink3"),"stroke-dasharray":"3 2"},s)}else{e=E("rect",{x,y:Y(0),width:bw,height:0,rx:3,fill:css(col)},s);animate(1000,k=>{e.setAttribute("y",Y(v*k));e.setAttribute("height",Y(0)-Y(v*k))})}hover(e,`<b>${r.st}</b> · ${pct(r.share)} of selected plots<br>${lab}: ${v<=0?"no guarantee":fmt(v,3)}`)})});
+}
+
+// ===== 08 planner =====
+function drawPlan(){const pop=Math.max(100,+$("pPop").value||6000),K=Math.max(1,Math.min(+$("pK").value||30,Math.floor(pop/3))),prob=+$("pProb").value;
+ const strata=[[1,"Whole map","--grey"],[.2,"Highest 20%","--aqua"],[.1,"Highest 10%","--orange"],[.05,"Highest 5%","--violet"]].filter(a=>Math.round(a[0]*pop)>K+12);
+ const need=strata.map(a=>nBudget(Math.round(a[0]*pop),K,prob));const stats=$("planStats");stats.innerHTML="";strata.forEach((a,i)=>{const d=document.createElement("div");d.className="stat";d.innerHTML=`<b>${need[i]==null?"none":int(need[i])}</b><span><i class="sw" style="background:var(${a[2]});margin-right:5px;vertical-align:-1px"></i>${a[1]}${need[i]==null?": no audit reaches this":""}</span>`;stats.appendChild(d)});
+ const xmin=10,xmax=Math.max(1000,pop-K-1);const c=chart($("planPlot"),{H:300,xs:[xmin,xmax],ys:[0,1],xlog:true,xt:(()=>{const t=[];for(let e=1;10**e<=xmax;e++)t.push(10**e);return t})(),yt:[0,.25,.5,.75,1],fx:v=>int(v),fy:v=>v.toFixed(2),xlab:"Audited places (log scale)",ylab:"Chance of finite intervals"});
+ E("line",{x1:c.L,x2:c.W-c.R,y1:c.Y(prob),y2:c.Y(prob),stroke:css("--ink2"),"stroke-dasharray":"4 3"},c.s);const leg=$("planLegend");leg.innerHTML="";
+ strata.forEach((a,i)=>{const M=Math.round(a[0]*pop),top=M-K-1,pts=[];for(let k=0;k<=90;k++){const n=Math.round(xmin*Math.pow(top/xmin,k/90));if(n>=xmin&&n<=top&&(!pts.length||pts[pts.length-1][0]!==n))pts.push([n,pFinite(n,M-n,K)])}if(!pts.length)return;const col=css(a[2]);E("path",{d:linePath(pts,c.X,c.Y),fill:"none",stroke:col,"stroke-width":2.2,"stroke-linejoin":"round"},c.s);if(need[i]!=null){const mk=marker(c.s,"ci",c.X(need[i]),c.Y(pFinite(need[i],M-need[i],K)),5.5,col);hover(mk,`<b>${a[1]}</b>: ${int(need[i])} audited places`)}const sp=document.createElement("span");sp.innerHTML=`<i class="sw ln" style="background:${col}"></i>${a[1]}`;leg.appendChild(sp)});
+ const m0=Math.max(pop,3000),Mu=Math.max(1,+$("fM").value||3),tg=+$("fT").value;const kk=Math.max(Mu,K);const f=nFloor(m0,Math.min(kk,m0-1),Mu,tg);$("fN").textContent=f==null?"none":int(f)}
+
+// ===== 09 live FIA =====
+let F=null,FM=0;const fst={acc:null,cur:null,run:0,seed:1,hist:[]};
+function vcs(est,se){const U=est>0?1.6449*se/est:Infinity;return U>1?0:(U<=.1?est:est-.4307*se)}
+const mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length};
+function sd(a){const m=mean(a);let s=0;for(const v of a)s+=(v-m)**2;return Math.sqrt(s/(a.length-1))}
+function fiaTrial(mp,share,audit,seed){const mu=F[mp].mu,sg=F[mp].s,y=F.y,r=rng(seed),p=shuffle(FM,r),n=Math.round(audit*FM),C=p.slice(0,n),T=p.slice(n);const K=Math.max(1,Math.round(share*T.length));const o=T.slice().sort((a,b)=>mu[b]-mu[a]),J=o.slice(0,K),th=mu[o[K]],R=C.filter(i=>mu[i]>th);
+ const S=i=>Math.abs(y[i]-mu[i])/sg[i],qs=jomiQ(C.map(S)),qj=jomiQ(R.map(S));let cs=0,cj=0;for(const j of J){if(S(j)<=qs)cs++;if(S(j)<=qj)cj++}
+ let est=0,tot=0;for(const j of J){est+=mu[j];tot+=y[j]}const eC=C.map(i=>y[i]-mu[i]),eR=R.map(i=>y[i]-mu[i]);const ma=est+K*mean(eC),seMa=sd(eC)*Math.sqrt(K+K*K/n);
+ let saOver=0;if(R.length>=2){const sa=est+K*mean(eR),se=K*sd(eR)*Math.sqrt((R.length+K)/(R.length*K));saOver=Math.max(0,sa-.4307*se)>tot?1:0}
+ return{C,J,R,K,cs,cj,inf:Number.isFinite(qj)?0:K,maOver:vcs(ma,seMa)>tot?1:0,saOver}}
+function drawFiaMap(){const{x,W,H}=canvasFit($("fiaMap"),.6);drawStates(x,W,H,"rgba(255,255,255,.03)");
+ const mp=$("fMap").value,mu=F[mp].mu;let lo=Infinity,hi=-Infinity;for(const v of mu){if(v<lo)lo=v;if(v>hi)hi=v}for(let i=0;i<FM;i++){const[a,b]=proj(F.lon[i],F.lat[i],W,H),v=Math.sqrt((mu[i]-lo)/(hi-lo));x.globalAlpha=.16+.7*v;x.fillStyle=v>.75?"#cfe0f0":"#9fb3c8";x.fillRect(a-.9,b-.9,1.8,1.8)}x.globalAlpha=1;
+ const t=fst.cur;if(!t)return;const dot=(i,rad,col)=>{const[a,b]=proj(F.lon[i],F.lat[i],W,H);x.beginPath();x.arc(a,b,rad,0,6.3);x.fillStyle=col;x.fill();x.lineWidth=1;x.strokeStyle=css("--surface");x.stroke()};t.R.forEach(i=>dot(i,2.6,css("--ref")));x.save();x.shadowColor="rgba(244,241,234,.8)";x.shadowBlur=6;t.J.forEach(i=>dot(i,3.4,css("--sel")));x.restore()}
+function fiaPar(){return{mp:$("fMap").value,share:+$("fShare").value,audit:+$("fAudit").value/100}}
+function fiaReset(){fst.acc={t:0,k:0,cs:0,cj:0,inf:0,ma:0,sa:0};fst.hist=[];$("fAuditO").textContent=$("fAudit").value+"%"}
+function fiaAdd(t){const a=fst.acc;a.t++;a.k+=t.K;a.cs+=t.cs;a.cj+=t.cj;a.inf+=t.inf;a.ma+=t.maOver;a.sa+=t.saOver;fst.hist.push([a.t,a.ma/a.t,a.sa/a.t])}
+function drawFiaBars(){const a=fst.acc;if(!a||!a.t)return;hbars($("fBars"),[["Split CP",a.cs/a.k,css("--grey"),`Split CP at the selected plots: ${fmt(a.cs/a.k,3)}`],["JOMI",a.cj/a.k,css("--blue"),`JOMI at the selected plots: ${fmt(a.cj/a.k,3)}, ${Math.round(100*a.inf/a.k)}% infinite`]]);$("fRuns").textContent=int(a.t)+" audits"}
+function drawFiaRisk(){const h=fst.hist;const mx=Math.max(50,h.length?h[h.length-1][0]:50),st=mx>200?100:25,xt=[];for(let v=0;v<=mx;v+=st)xt.push(v);const c=chart($("fRisk"),{H:210,xs:[0,mx],ys:[0,1],xt,yt:[0,1/3,.5,1],fx:v=>int(v),fy:v=>Math.abs(v-1/3)<1e-9?"1/3":v.toFixed(1),xlab:"Audits run",ylab:"Risk"});
+ E("line",{x1:c.L,x2:c.W-c.R,y1:c.Y(1/3),y2:c.Y(1/3),stroke:css("--ink"),"stroke-width":1.3,"stroke-dasharray":"5 4"},c.s);if(h.length<2)return;const pts=k=>h.map(p=>[p[0],p[k]]);E("path",{d:linePath(pts(1),c.X,c.Y),fill:"none",stroke:css("--aqua"),"stroke-width":2},c.s);E("path",{d:linePath(pts(2),c.X,c.Y),fill:"none",stroke:css("--violet"),"stroke-width":2.4},c.s);const l=h[h.length-1];[[1,"--aqua","Survey-calibrated"],[2,"--violet","Selection-aware"]].forEach(([k,col,lab])=>{const m=marker(c.s,"ci",c.X(l[0]),c.Y(l[k]),4.5,css(col));hover(m,`${lab}: ${fmt(l[k],3)} after ${int(l[0])} audits`)})}
+function fiaRun(n){const id=++fst.run,p=fiaPar();let left=n;const step=()=>{if(id!==fst.run)return;const t0=performance.now();while(left>0&&performance.now()-t0<14){const t=fiaTrial(p.mp,p.share,p.audit,fst.seed++);fiaAdd(t);fst.cur=t;left--}drawFiaBars();drawFiaRisk();if(left>0)setTimeout(step,0);else drawFiaMap()};step()}
+function fiaRefresh(){fst.run++;fiaReset();const p=fiaPar();fst.cur=fiaTrial(p.mp,p.share,p.audit,fst.seed++);fiaAdd(fst.cur);drawFiaMap();drawFiaBars();drawFiaRisk()}
+
+// ===== 10 gallery =====
+let GAL="all";
+function drawGal(){const g=$("gal");g.innerHTML="";D.figs.filter(f=>GAL==="all"||(GAL==="si")===f.lab.includes("S")).forEach(f=>{const b=document.createElement("button");b.innerHTML=`<div class="th"><img loading="lazy" src="figures/${f.f}_thumb.jpg" alt="${f.lab}: ${f.t}"></div><div class="meta"><b>${f.lab.replace("Fig. S","SI Fig. S")}</b><span>${f.t}</span></div>`;b.addEventListener("click",()=>openLb(f));g.appendChild(b)})}
+function openLb(f){$("lbT").textContent=`${f.lab.replace("Fig. S","SI Appendix, Fig. S")} | ${f.t}`;$("lbI").src=`figures/${f.f}.png`;$("lbI").alt=f.t;$("lbL").innerHTML=`<a href="figures/${f.f}.pdf" download>PDF</a><a href="figures/${f.f}.png" download>PNG</a>`+f.csv.map(c=>`<a href="data/${c}.csv" download>${c}.csv</a>`).join("");$("lb").showModal()}
+
+// ===== copy =====
+function copyBtn(btn,el,msg){btn.addEventListener("click",()=>{const t=el.textContent;const ok=()=>{if(msg)msg.textContent="Copied";btn.textContent="Copied ✓";setTimeout(()=>btn.textContent=btn.dataset.l,1500)};btn.dataset.l=btn.dataset.l||btn.textContent;(navigator.clipboard?navigator.clipboard.writeText(t).then(ok,()=>{}):null)})}
+
+// ===== boot =====
+function drawStatic(){heroLayout();heroFrame(HERO.done?T3+1:0);drawPrev();drawStrict(SH.p,SH.p,1);drawCurse();drawMap();drawErrs();if(acc&&acc.t)drawBars();drawSwap();drawCtry(1);drawWidth();drawFdr();drawFloor();drawCci();drawRisk();drawUnits();drawUS(1);drawWorst();drawStateFloor();drawPlan();drawFiaMap();drawFiaBars();drawFiaRisk()}
+async function boot(){D=await (await fetch("data.json")).json();F=D.fia;FM=F.y.length;
+ initChrome();heroLayout();heroPlay();setTimeout(()=>HERO.done=true,T3+100);$("heroReplay").addEventListener("click",heroPlay);
+ $("prevBase").innerHTML=BASES.map(m=>`<option${m===PREV.base?" selected":""}>${m}</option>`).join("");$("prevBase").addEventListener("input",e=>{PREV.base=e.target.value;drawPrev()});seg("prevMap",v=>{PREV.map=v;drawPrev()});drawPrev();
+ seg("strictShare",v=>{SH.play=false;$("strictPlay").textContent="▶ Play";goStrict(+v)});seg("strictDir",v=>{SH.dir=v;drawStrict(SH.p,SH.p,1)});SH.shown=20;drawStrict(20,20,1);
+ $("strictPlay").addEventListener("click",()=>{if(SH.play){SH.play=false;$("strictPlay").textContent="▶ Play";return}SH.play=true;$("strictPlay").textContent="❚❚ Pause";const seq=[20,5,1];let k=(seq.indexOf(SH.p)+1)%3;const tick=()=>{if(!SH.play)return;goStrict(seq[k]);k=(k+1)%3;setTimeout(tick,1900)};tick()});
+ covLegend("covLegend");covLegend("covLegend2");drawCurse();
+ ["rule","share","audit","growth","score"].forEach(i=>$(i).addEventListener("input",refresh));$("redraw").addEventListener("click",newAudit);$("run").addEventListener("click",()=>runMany(400));refresh();
+ $("swapK").addEventListener("input",e=>{sw.K=+e.target.value;$("swapKO").textContent=sw.K;drawSwap()});$("swapKO").textContent=sw.K;drawSwap();
+ $("ctryBtns").innerHTML=CM.map(m=>`<button data-v="${m}" aria-pressed="false">${m.replace(" (default)","")}</button>`).join("");seg("ctryBtns",goCtry);drawCtry(1);drawWidth();drawFdr();drawFloor();
+ $("riskMap").innerHTML=[...new Set(D.carbon.map(d=>d.map))].map(m=>`<button data-v="${m}" aria-pressed="${m===RISKMAP}">${m}</button>`).join("");seg("riskMap",v=>{RISKMAP=v;drawRisk()});drawCci();drawRisk();drawUnits();
+ $("usBtns").innerHTML=UM.map(m=>`<button data-v="${m}" aria-pressed="false">${m}</button>`).join("");seg("usBtns",goUS);drawUS(1);drawWorst();drawStateFloor();
+ ["pPop","pK","pProb","fM","fT"].forEach(i=>$(i).addEventListener("input",drawPlan));drawPlan();
+ ["fMap","fShare","fAudit"].forEach(i=>$(i).addEventListener("input",fiaRefresh));$("fRun").addEventListener("click",()=>fiaRun(300));$("fOne").addEventListener("click",()=>{const p=fiaPar();fst.cur=fiaTrial(p.mp,p.share,p.audit,fst.seed++);fiaAdd(fst.cur);drawFiaMap();drawFiaBars();drawFiaRisk()});fiaReset();fiaRefresh();fiaRun(200);
+ seg("galTabs",v=>{GAL=v;drawGal()});drawGal();$("lbX").addEventListener("click",()=>$("lb").close());$("lb").addEventListener("click",e=>{if(e.target===$("lb"))$("lb").close()});
+ copyBtn($("copy"),$("code"),$("copied"));copyBtn($("copyBib"),$("bib"));$("pipCopy").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText("pip install regioncp").then(()=>{const c=$("pipCopy").querySelector("code");const o=c.textContent;c.textContent="Copied ✓";setTimeout(()=>c.textContent=o,1400)})});
+ let rt,lw=innerWidth;addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{relCanvas=null;drawStatic()},160)});
+ window.__regioncp={D,pFinite,nBudget,nFloor,floorAt,fiaTrial,trial};}
+boot();
+</script>
+<script data-goatcounter="https://pengluo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
