@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LakeSentry</title>
-<meta name="description" content="LakeSentry: correcting the blind spots of national cyanobacteria forecasts with each lake's own satellite record.">
+<title>Lake-specific Sentinel-3 records reveal and reduce repeated misses in U.S. cyanobacterial bloom watch lists | LakeSentry</title>
+<meta name="description" content="LakeSentry uses lake-specific Sentinel-3 records to assess repeated misses in U.S. cyanobacterial bloom watch lists in a 2025–26 EPA dashboard replay.">
 <link rel="canonical" href="https://peng-luo.com/lakesentry/">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,8 +150,8 @@ footer p { max-width: 100ch; }
     <section class="step hero" data-scene="0">
       <span class="eyebrow">Sentinel-3 OLCI · CyAN v6 · 300 m · 2016–2026</span>
       <h1>LakeSentry</h1>
-      <p class="sub">Correcting the blind spots of national cyanobacteria forecasts with each lake's own satellite record.</p>
-      <p>The map shows 2,321 U.S. lakes resolved by the satellite, coloured week by week through the 2025 season by the median cyanobacteria index of each lake. Lakes in bloom glow.</p>
+      <p class="sub">Lake-specific Sentinel-3 records reveal and reduce repeated misses in U.S. cyanobacterial bloom watch lists</p>
+      <p>The map shows 2,321 U.S. lakes resolved by Sentinel-3, coloured week by week through the 2025 season by their median cyanobacteria index. The watch-list comparisons replay a 2025–26 EPA dashboard snapshot.</p>
       <div class="cue"><span></span>Scroll; the map follows the text</div>
     </section>
 
@@ -177,7 +177,7 @@ footer p { max-width: 100ch; }
         <div><div class="num">209</div><div class="lbl">lakes with a miss</div></div>
         <div><div class="num" style="color:var(--miss)">33</div><div class="lbl">lakes missed in both seasons</div></div>
       </div>
-      <p>Misses repeat across seasons. Under EPA's own rule, a probability of 0.10, the cross-season reliability of each lake's miss residual was 0.64 (0.52–0.74), against 0.44 under a calibrated benchmark of independent outcomes; the national cutoff shown here gave 0.58.</p>
+      <p>The 0.10 reference cutoff captured 93% of satellite-defined bloom weeks. Of the 535 lakes with at least three observed bloom weeks in each season, 35 had more misses than expected in both seasons. Cross-season reliability was 0.64 (95% interval 0.52–0.74), versus 0.44 under a calibrated benchmark that assumes independent outcomes. The matched-volume cutoff shown on the map gave 0.58.</p>
       <p class="cap">Replay of EPA's dashboard snapshot, 2025–26.</p>
     </section>
 
@@ -185,9 +185,9 @@ footer p { max-width: 100ch; }
       <span class="eyebrow">03 · Florida</span>
       <h2>Where the misses pile up</h2>
       <p class="lead">In Florida the national cutoff missed 119 bloom weeks at 30 lakes, 10 of them in both seasons.</p>
-      <p>Repeatedly under-protected lakes cluster in Florida, along the Gulf coast and in California and Oregon. The 53 lakes that EPA's rule protected worst in 2025 had a hit rate of 0.79 in 2026 under that rule.</p>
+      <p>Repeatedly under-protected lakes clustered in Florida, along the Gulf Coast and in California and Oregon. Under the 0.10 reference cutoff, the 53 lakes with the largest miss residuals in 2025 had a hit rate of 0.79 in 2026.</p>
       <div class="fig"><svg id="deciles" role="img" aria-label="2026 hit rate by 2025 group"></svg></div>
-      <p class="cap">2026 hit rate under EPA's rule for ten groups of lakes ranked by their 2025 miss residual; group 10 is the 53 worst-protected lakes.</p>
+      <p class="cap">2026 hit rate under the 0.10 reference cutoff for ten groups ranked by their 2025 miss residual. Group 10 contains the 53 lakes with the largest residuals.</p>
     </section>
 
     <section class="step" data-scene="4">
@@ -202,36 +202,36 @@ footer p { max-width: 100ch; }
     <section class="step" data-scene="5">
       <span class="eyebrow">05 · How LakeSentry decides</span>
       <h2>Two readings of each lake's satellite record</h2>
-      <p class="lead">The map shows LakeSentry's list week by week: yellow lakes are listed for their latest image, teal lakes for their history in that month.</p>
-      <div class="rstep"><span class="k">1</span><div><h3>Latest image</h3><p>List the lake if at least a tenth of its valid pixels were above the bloom line in its latest composite.</p></div></div>
-      <div class="rstep"><span class="k">2</span><div><h3>Same-month history</h3><p>Otherwise list it if its share of bloom weeks in this calendar month of past years reaches one national cutoff: 0.031 at 348 alerts per 1,000 lake-weeks. No forecast and no fitted model.</p></div></div>
+      <p class="lead">Yellow marks lakes listed for their latest image. Teal marks lakes listed for their same-month history. The animation shows weeks with satellite outcomes.</p>
+      <div class="rstep"><span class="k">1</span><div><h3>Latest image</h3><p>List the lake if the 90th percentile of its valid pixels in the latest composite is at or above the bloom line (DN 132).</p></div></div>
+      <div class="rstep"><span class="k">2</span><div><h3>Same-month history</h3><p>Otherwise list it if its share of bloom weeks in the same month of earlier years reaches the cutoff. That cutoff was about 0.031 at the matched volume of 348 alerts per 1,000 observed lake-weeks.</p></div></div>
       <div class="lab">
-        <label for="s-pix"><span>Pixels over the line in the latest composite</span><output id="o-pix">6%</output></label>
+        <label for="s-pix"><span>Pixels at or above the line in the latest composite</span><output id="o-pix">6%</output></label>
         <input type="range" id="s-pix" min="0" max="60" value="6" step="1">
         <canvas id="pixels" width="560" height="170" aria-label="Pixels of an example lake in its latest composite"></canvas>
         <label for="s-hist"><span>Bloom share in this month, 2016 to last year</span><output id="o-hist">0.05</output></label>
         <input type="range" id="s-hist" min="0" max="40" value="5" step="1">
         <canvas id="history" width="560" height="120" aria-label="The example lake's weeks in the same month of past years"></canvas>
         <div class="verdict" id="verdict" role="status"><span class="dot"></span><div><b>Listed</b><div class="mono" id="why-listed"></div></div></div>
-        <p class="cap">Illustration: the pixels and past weeks are drawn for the demonstration; the thresholds are the rule's own.</p>
+        <p class="cap">The pixel values and past weeks are illustrative. The example applies the same percentile rule and the approximate matched-volume history cutoff.</p>
       </div>
     </section>
 
     <section class="step" data-scene="6">
       <span class="eyebrow">06 · LakeSentry</span>
-      <h2>The same number of alerts, far fewer repeated misses</h2>
-      <p class="lead">With as many alerts as the national cutoff, LakeSentry's misses on the map are fewer and rarely return.</p>
+      <h2>Fewer repeated misses at matched alert volumes</h2>
+      <p class="lead">LakeSentry missed fewer bloom weeks than the national cutoff at matched alert volumes, and its misses seldom returned to the same lake in both seasons.</p>
       <div class="trio">
         <div><div class="num">115</div><div class="lbl">bloom weeks missed</div></div>
         <div><div class="num">110</div><div class="lbl">lakes with a miss</div></div>
         <div><div class="num" style="color:var(--miss)">2</div><div class="lbl">lakes missed in both seasons</div></div>
       </div>
-      <p>In Florida it missed 4 bloom weeks at 3 lakes. The 53 lakes that EPA's rule protected worst in 2025 reached a 2026 hit rate of 0.996 under LakeSentry. In Lake Rosalie, Florida, EPA's rule missed 20 of 31 bloom weeks; LakeSentry missed none.</p>
+      <p>In Florida it missed 4 bloom weeks at 3 lakes. The 53 lakes with the largest 2025 miss residuals under the 0.10 reference cutoff reached a 2026 hit rate of 0.996 with LakeSentry. In Lake Rosalie, Florida, LakeSentry listed all 31 bloom weeks, versus 11 under the 0.10 cutoff.</p>
     </section>
 
     <section class="step" data-scene="7">
       <span class="eyebrow">07 · Results</span>
-      <h2>Fewer excess misses at the same number of alerts</h2>
+      <h2>Fewer excess misses at matched alert volumes</h2>
       <p class="lead">The map shows each lake's change in missed bloom weeks, LakeSentry minus the national cutoff: blue lakes are missed less, orange lakes more.</p>
       <div class="trio">
         <div><div class="num" id="n-fewer" style="color:var(--fewer)">178</div><div class="lbl">lakes missed less</div></div>
@@ -239,37 +239,41 @@ footer p { max-width: 100ch; }
         <div><div class="num" id="n-more" style="color:var(--more)">48</div><div class="lbl" id="n-more-lbl">lakes missed more, +49 weeks</div></div>
       </div>
       <div class="fig"><svg id="table1" role="img" aria-label="Excess misses of seven lists"></svg></div>
-      <p class="cap">Excess misses: missed bloom weeks beyond a tenth of each lake's bloom weeks, in weeks, with 95% HUC4-cluster bootstrap intervals; 348 alerts per 1,000 lake-weeks, EPA's rule at its own volume of 280.</p>
+      <p class="cap">Excess misses are missed bloom weeks above each lake's 10% allowance for the season. Bars show estimates with 95% HUC4-cluster bootstrap intervals. Volumes were matched retrospectively at about 348 alerts per 1,000 observed lake-weeks, with the 0.10 reference cutoff shown at its own volume of 280.</p>
       <div class="chips" id="settings" role="group" aria-label="Setting"></div>
       <div class="fig"><svg id="robust" role="img" aria-label="Excess misses under other settings"></svg></div>
       <p class="cap" id="robust-cap"></p>
-      <p>With daily products and only the lake interior, LakeSentry left 136.7 fewer excess misses than the national cutoff (83.5–203.1). With 10% of lakes listed each week and older images, it could not be separated from the forecast with the same signal (−15.0 weeks, −34.8 to 4.2).</p>
+      <p>At matched volumes, excess misses fell from 402 with the national cutoff to 98 with the latest image signal and 59 with LakeSentry. The exploratory difference from the image-recalibrated forecast was uncertain (−13.9 weeks, 95% interval −32.4 to 3.8).</p>
+      <p>In a daily audit using the same sensor, the interior persistence label covered 48.7% of observed lake-weeks. On that subset and with the original lists, LakeSentry left 136.7 fewer excess misses than the national cutoff (83.5–203.1).</p>
+      <p>At 218 lakes per week with a 14-day composite-start cutoff, the difference from the forecast using the same image signal was inconclusive (−15.0 weeks, −34.8 to 4.2). The probability-only list caught more bloom onsets (28.1% versus 21.1%) but had more excess misses overall.</p>
     </section>
 
     <section class="step" data-scene="8">
       <span class="eyebrow">08 · In the water</span>
-      <h2>The lakes it adds reach the bloom level more often</h2>
-      <div class="fig"><svg id="water-fig" role="img" aria-label="Share of samples with chlorophyll-a of at least 12 micrograms per litre"></svg></div>
-      <p class="cap">Share of laboratory samples with chlorophyll-a of at least 12 µg/L in lake-weeks listed only by the first list (coloured dot) or only by the second (grey dot).</p>
-      <p>Samples come from the Water Quality Portal, in lake-weeks listed by one list and not the other. The difference comes from which lakes are listed, not which weeks: within lakes sampled under both lists, no difference was detected. Samples lie near shore and do not identify cyanobacteria.</p>
+      <h2>More of LakeSentry’s added lake-weeks reached 12 µg/L</h2>
+      <p class="lead">Median chlorophyll-a reached 12 µg/L in 117 of 344 sampled lake-weeks unique to LakeSentry (34%) and 60 of 377 unique to the miss-corrected forecast (16%). The pooled difference was 18.1 percentage points (95% interval 8.2–27.9).</p>
+      <div class="fig"><svg id="water-fig" role="img" aria-label="Share of sampled lake-weeks with median chlorophyll-a of at least 12 micrograms per litre, by watch list"></svg></div>
+      <p class="cap">Each sampled lake-week contributes the median of its laboratory measurements from the Water Quality Portal. The coloured dot marks the group unique to the first list, and the grey dot marks the group unique to the second.</p>
+      <p>In 2025, 46 of 73 sampled lake-weeks unique to the miss-corrected forecast reached the threshold (63%), compared with 15 of 75 unique to the national cutoff (20%). The within-lake difference between LakeSentry and the miss-corrected forecast was uncertain. Most field measurements were taken near shore, and chlorophyll-a measures algal biomass without identifying cyanobacteria.</p>
     </section>
 
     <section class="step" data-scene="9">
       <span class="eyebrow">09 · Limits and the next test</span>
       <h2>What these results do not show yet</h2>
       <div class="limits">
-        <div><h3>A replay</h3><p>The results replay a historical EPA dashboard snapshot; first-issued values and input timing are not established.</p></div>
+        <div><h3>A replay</h3><p>The replay uses an archived EPA dashboard snapshot and checks full-week satellite outcomes. First-issued probabilities and input timing remain unverified. Some outcomes may precede the forecast release.</p></div>
         <div><h3>Satellite-defined blooms</h3><p>Bloom weeks come from the same product the list reads, and most extra catches lie near the bloom line.</p></div>
         <div><h3>Chosen after a look</h3><p>LakeSentry became the main rule after its first comparisons on these two seasons.</p></div>
-        <div><h3>The 2027 season</h3><p>The unchanged rule will be tested on the 2027 season under a plan specified before the season begins.</p></div>
+        <div><h3>The 2027 season</h3><p>A proposed 2027 test would use a fixed budget, timestamped inputs and outcomes recorded after release.</p></div>
       </div>
     </section>
   </div>
 </div>
 
 <footer>
-  <p>Peng Luo, School of Earth, Environment, and Sustainability, University of Iowa. From the manuscript <em>LakeSentry: correcting the blind spots of national cyanobacteria forecasts with each lake's own satellite record</em>, in preparation; results are not yet peer reviewed.</p>
+  <p>Peng Luo, School of Earth, Environment, and Sustainability, University of Iowa. Companion to the manuscript <em>Lake-specific Sentinel-3 records reveal and reduce repeated misses in U.S. cyanobacterial bloom watch lists</em>. Results await peer review.</p>
   <p style="margin-top:8px">Data: NASA OB.DAAC and the Cyanobacteria Assessment Network (CyAN v6, Sentinel-3 OLCI); U.S. EPA cyanobacteria forecast dashboard and National Aquatic Resource Surveys; Water Quality Portal. Map: Albers equal-area; each dot is a lake resolved at 300 m.</p>
+  <p style="margin-top:8px">Data and code: <a href="data/LakeSentry_Reproducibility.zip" download style="color:var(--fg)">LakeSentry_Reproducibility.zip</a> (10.4 MB) holds the exact 30 October 2026 EPA dashboard export, derived lake-week inputs, saved lists, the frozen analysis plans and the Python scripts that recompute the reported results (<span class="mono">python reproduce.py</span>, with Python 3.11 and NumPy 2.4.6). SHA-256 <span class="mono" style="word-break:break-all">d8c0e93d7712050caae58552dfea8416e91f1c2d6530077421e7a5edbf828a90</span>.</p>
 </footer>
 <div class="tooltip" id="tip"></div>
 
@@ -289,7 +293,7 @@ const lakes = D.lakes, nL = lakes.length, nW = D.weeks.length;
 const W = Uint8Array.from(atob(D.week_dn), c => c.charCodeAt(0));
 const BITS = Uint8Array.from(atob(D.bits), c => c.charCodeAt(0));
 const CL = D.cl, nC = CL.length, nCW = D.cw.length;
-// Weeks of the 2025-26 replay with evaluated lake-weeks; the five weeks without any are not part of the analysis and are skipped.
+// Animate the 2025–26 replay weeks that have observed satellite outcomes.
 const CW = d3.range(nCW).filter(w => { for (let k = 0; k < nC; k++) if (BITS[w * nC + k] & 3) return true; return false; }), nCE = CW.length;
 const statePaths = D.states.map(d => new Path2D(d));
 const tip = document.getElementById("tip");
@@ -321,9 +325,9 @@ const SCENES = [
   { mode: "missN", cam: "fl", label: "Florida · national cutoff, 2025–26", sub: "119 bloom weeks missed at 30 lakes" },
   { mode: "why", cam: "us", label: "Latest image and the national list" },
   { mode: "method", cam: "us", label: "LakeSentry's list, week by week" },
-  { mode: "missL", cam: "us", label: "LakeSentry, 2025–26", sub: "bloom weeks missed per lake, same number of alerts" },
-  { mode: "change", cam: "us", label: "Change in missed bloom weeks, 2025–26", sub: "LakeSentry minus the national cutoff, same number of alerts" },
-  { mode: "change", cam: "us", label: "Change in missed bloom weeks, 2025–26", sub: "LakeSentry minus the national cutoff, same number of alerts" },
+  { mode: "missL", cam: "us", label: "LakeSentry, 2025–26", sub: "bloom weeks missed per lake, matched alert volumes" },
+  { mode: "change", cam: "us", label: "Change in missed bloom weeks, 2025–26", sub: "LakeSentry minus the national cutoff, matched alert volumes" },
+  { mode: "change", cam: "us", label: "Change in missed bloom weeks, 2025–26", sub: "LakeSentry minus the national cutoff, matched alert volumes" },
   { mode: "freq", cam: "us", label: "Bloom frequency, 2016–2025", sub: "share of each lake's observed April–November weeks in bloom" },
 ];
 const animated = m => m === "pulse" || m === "why" || m === "method";
@@ -510,12 +514,13 @@ const label = (svg, x, y, s, anchor = "middle", rot = 0) => svg.append("text").a
     const bx = 160, bwid = hc.width - bx - 20, by = 50; hx.fillStyle = "#23495b"; hx.fillRect(bx, by, bwid, 12); hx.fillStyle = C.bloom; hx.fillRect(bx, by, bwid * Math.min(1, hs / 0.4), 12);
     const cx = bx + bwid * 0.031 / 0.4; hx.fillStyle = C.fg; hx.fillRect(cx - 1, by - 8, 2, 28); hx.fillText("cutoff 0.031", cx + 6, by - 14); hx.fillStyle = C.muted; hx.fillText("same-month bloom share", bx, by + 30);
     const v = document.getElementById("verdict"), dt = v.querySelector(".dot"), b = v.querySelector("b"), why = document.getElementById("why-listed");
-    if (share >= 0.1) { b.textContent = "Listed"; dt.style.background = C.bloom; why.textContent = "step 1: a tenth or more of the pixels are over the line"; v.style.borderColor = C.bloom; }
+    const p90 = d3.quantile(cells, 0.9, (_, i) => on.has(i) ? 165 : 70);
+    if (p90 >= 132) { b.textContent = "Listed"; dt.style.background = C.bloom; why.textContent = "step 1: the 90th percentile is at or above DN 132"; v.style.borderColor = C.bloom; }
     else if (hs >= 0.031) { b.textContent = "Listed"; dt.style.background = C.water; why.textContent = "step 2: this month has bloomed often enough in past years"; v.style.borderColor = C.water; }
     else { b.textContent = "Not listed"; dt.style.background = "#6d8a94"; why.textContent = "no image signal and a quiet history for this month"; v.style.borderColor = C.edge; }
   }
   sp.addEventListener("input", drawLab); sh.addEventListener("input", drawLab); drawLab(); }
-{ const rows = [["LakeSentry", 59, 39, 81], ["Recalibrated forecast", 73, 50, 99], ["Miss-corrected forecast", 95, 67, 124], ["Forecast + image signal", 98, 70, 128], ["Latest image only", 177, 131, 229], ["National cutoff", 402, 272, 544], ["EPA's rule (280 alerts)", 716, 496, 969]];
+{ const rows = [["LakeSentry", 59, 39, 81], ["Recalibrated forecast", 73, 50, 99], ["Miss-corrected forecast", 95, 67, 124], ["Forecast + image signal", 98, 70, 128], ["Latest image only", 177, 131, 229], ["National cutoff", 402, 272, 544], ["0.10 reference (280)", 716, 496, 969]];
   const svg = d3.select("#table1"), w = 420, h = 270, m = { l: 160, r: 34, t: 6, b: 26 }; svg.attr("viewBox", `0 0 ${w} ${h}`);
   const y = d3.scaleBand().domain(rows.map(d => d[0])).range([m.t, h - m.b]).padding(0.45), x = d3.scaleLinear().domain([0, 1000]).range([m.l, w - m.r]);
   svg.append("g").attr("class", "grid").selectAll("line").data(x.ticks(4)).join("line").attr("x1", x).attr("x2", x).attr("y1", m.t).attr("y2", h - m.b);
@@ -525,7 +530,7 @@ const label = (svg, x, y, s, anchor = "middle", rot = 0) => svg.append("text").a
   g.append("rect").attr("x", x(0)).attr("y", -5).attr("height", 10).attr("rx", 5).attr("fill", d => d[0] === "LakeSentry" ? C.bloom : "#2b5568").attr("width", d => x(d[1]) - x(0));
   g.append("line").attr("x1", d => x(d[2])).attr("x2", d => x(d[3])).attr("stroke", d => d[0] === "LakeSentry" ? C.bloom : C.muted).attr("stroke-width", 1.6);
   g.append("text").attr("x", d => x(d[3]) + 5).attr("dy", "0.35em").attr("fill", C.muted).attr("font-size", 11.5).attr("font-family", "IBM Plex Mono, monospace").text(d => d[1]); }
-{ const S = [["Main", 348, 59, 95, 98, 402, "DN 132, 348 alerts per 1,000 lake-weeks"], ["Budget 240", 240, 215, 239, 237, 1070, "All lists at 240 alerts per 1,000"], ["Budget 280", 280, 123, 156, 156, 716, "At the volume of EPA's rule; the national cutoff there is EPA's rule"], ["DN 106", 429, 67, 145, 150, 581, "Bloom line a factor of two lower"], ["DN 158", 295, 34, 58, 59, 260, "Bloom line a factor of two higher; labels, signal and history rebuilt"], ["Rescored DN 158", 348, 14, 23, 25, 151, "Lists of the main setting scored at DN 158"], ["Half valid", 359, 55, 87, 89, 387, "At least half of the water pixels valid"], ["Older image", 345, 122, 173, 198, 419, "Image and signal one available composite older"], ["EPA 2022–23", 393, 192, 241, 263, 712, "EPA's retrospective runs for 2022–23 with EPA's labels"]];
+{ const S = [["Main", 348, 59, 95, 98, 402, "DN 132"], ["Budget 240", 240, 215, 239, 237, 1070, "All lists at 240 alerts per 1,000"], ["Budget 280", 280, 123, 156, 156, 716, "At the volume of the 0.10 reference cutoff"], ["DN 106", 429, 67, 145, 150, 581, "Bloom line a factor of two lower"], ["DN 158", 295, 34, 58, 59, 260, "Bloom line a factor of two higher; labels, signal and history rebuilt"], ["Rescored DN 158", 348, 14, 23, 25, 151, "Lists of the main setting scored at DN 158"], ["Half valid", 359, 55, 87, 89, 387, "At least half of the water pixels valid"], ["Older image", 345, 122, 173, 198, 419, "Image and signal one available composite older"], ["EPA labels, 2022–23", 393, 192, 241, 263, 712, "EPA's retrospective runs for 2022–23 with EPA's labels"], ["CyAN v6, 2022–23", 413, 87, 104, 118, 591, "EPA's retrospective runs for 2022–23 with CyAN v6 labels"]];
   const names = [["LakeSentry", C.bloom], ["Miss-corrected", C.hit], ["Forecast + signal", C.water], ["National cutoff", C.miss]];
   const chips = d3.select("#settings"), svg = d3.select("#robust"), w = 420, h = 180, m = { l: 128, r: 46, t: 6, b: 26 }; svg.attr("viewBox", `0 0 ${w} ${h}`);
   const y = d3.scaleBand().domain(names.map(d => d[0])).range([m.t, h - m.b]).padding(0.45), x = d3.scaleLinear().range([m.l, w - m.r]), ax = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`);
@@ -537,19 +542,24 @@ const label = (svg, x, y, s, anchor = "middle", rot = 0) => svg.append("text").a
     bars.data(v).transition().duration(reduce ? 0 : 700).attr("width", d => x(d) - m.l); vals.data(v).transition().duration(reduce ? 0 : 700).attr("x", d => x(d) + 5).text(d => fmt(d));
     document.getElementById("robust-cap").textContent = r[6] + "; excess misses in weeks at " + r[1] + " alerts per 1,000 observed lake-weeks."; chips.selectAll("button").attr("aria-pressed", (d, i) => i === k ? "true" : "false"); }
   chips.selectAll("button").data(S).join("button").attr("class", "pill").attr("type", "button").attr("id", (d, i) => "set-" + i).text(d => d[0]).on("click", (e, d) => show(S.indexOf(d))); show(0); }
-{ const rows = [["History, 2025 and 2022–23", "LakeSentry only", 0.35, 347, "Miss-corrected only", 0.16, 377], ["Latest image, 2025", "Miss-corrected only", 0.62, 68, "National cutoff only", 0.21, 77], ["Latest image, 2022–23", "Miss-corrected only", 0.41, null, "National cutoff only", 0.19, null]];
-  const svg = d3.select("#water-fig"), w = 420, h = 262, m = { l: 0, r: 76, t: 34, b: 34 }; svg.attr("viewBox", `0 0 ${w} ${h}`);
-  const x = d3.scaleLinear().domain([0, 0.8]).range([m.l + 8, w - m.r]), y = d3.scaleBand().domain(rows.map(d => d[0])).range([m.t, h - m.b]).padding(0.15);
+// Corrected field counts from water_image.csv and water_history.csv.
+{ const rows = [["Latest image, 2025", "Miss-corrected forecast", [46, 73], "National cutoff", [15, 75], "image"], ["Latest image, 2022–23", "Miss-corrected forecast", [171, 414], "National cutoff", [91, 487], "image"], ["History, 2025", "LakeSentry", [33, 85], "Miss-corrected forecast", [8, 51], "history"], ["History, 2022–23", "LakeSentry", [84, 259], "Miss-corrected forecast", [52, 326], "history"], ["History, pooled 2025 and 2022–23", "LakeSentry", [117, 344], "Miss-corrected forecast", [60, 377], "history"]].map(([period, first, firstCounts, second, secondCounts, kind]) => ({ period, first, firstCounts, second, secondCounts, kind }));
+  const share = ([hits, total]) => hits / total;
+  const percent = counts => d3.format(".0%")(share(counts));
+  const describe = (name, counts) => `${name} only: ${counts[0]} of ${counts[1]} sampled lake-weeks (${percent(counts)})`;
+  const svg = d3.select("#water-fig"), w = 420, h = 434, m = { l: 8, r: 96, t: 30, b: 40 }; svg.attr("viewBox", `0 0 ${w} ${h}`);
+  const x = d3.scaleLinear().domain([0, 0.8]).range([m.l, w - m.r]);
+  const y = d3.scaleBand().domain(rows.map(d => d.period)).range([m.t, h - m.b]).padding(0.15);
   svg.append("g").attr("class", "grid").selectAll("line").data(x.ticks(4)).join("line").attr("x1", x).attr("x2", x).attr("y1", m.t).attr("y2", h - m.b);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(4, "%").tickSize(0)).call(g => g.select(".domain").remove());
-  const g = svg.append("g").selectAll("g").data(rows).join("g").attr("transform", d => `translate(0,${y(d[0]) + y.bandwidth() / 2})`);
-  g.append("text").attr("x", m.l + 8).attr("y", -27).attr("fill", C.fg).attr("font-size", 12.5).attr("font-family", "Inter, sans-serif").text(d => d[0]);
-  g.append("text").attr("x", m.l + 8).attr("y", -11).attr("fill", C.muted).attr("font-size", 11).attr("font-family", "IBM Plex Mono, monospace").text(d => `${d[1]} vs ${d[4].charAt(0).toLowerCase() + d[4].slice(1)}`);
-  g.append("line").attr("x1", d => x(d[5])).attr("x2", d => x(d[2])).attr("y1", 9).attr("y2", 9).attr("stroke", "#3b5868").attr("stroke-width", 3);
-  g.append("circle").attr("cx", d => x(d[5])).attr("cy", 9).attr("r", 6.5).attr("fill", "#6d8a94").on("mousemove", (e, d) => showTip(e, `${d[4]}: ${Math.round(d[5] * 100)}%${d[6] ? " of " + d[6] + " samples" : ""}`)).on("mouseleave", hideTip);
-  g.append("circle").attr("cx", d => x(d[2])).attr("cy", 9).attr("r", 6.5).attr("fill", (d, i) => i === 0 ? C.bloom : C.hit).on("mousemove", (e, d) => showTip(e, `${d[1]}: ${Math.round(d[2] * 100)}%${d[3] ? " of " + d[3] + " samples" : ""}`)).on("mouseleave", hideTip);
-  g.append("text").attr("x", d => x(d[2]) + 11).attr("y", 9).attr("dy", "0.35em").attr("fill", C.muted).attr("font-size", 11.5).attr("font-family", "IBM Plex Mono, monospace").text(d => `${Math.round(d[2] * 100)}% vs ${Math.round(d[5] * 100)}%`);
-  label(svg, (w - m.r) / 2, h - 4, "samples with chlorophyll-a ≥ 12 µg/L"); }
+  const g = svg.append("g").selectAll("g").data(rows).join("g").attr("transform", d => `translate(0,${y(d.period) + y.bandwidth() / 2})`);
+  g.append("text").attr("x", m.l).attr("y", -27).attr("fill", C.fg).attr("font-size", 12.5).attr("font-family", "Inter, sans-serif").text(d => d.period);
+  g.append("text").attr("x", m.l).attr("y", -11).attr("fill", C.muted).attr("font-size", 11).attr("font-family", "Inter, sans-serif").text(d => `${d.first} vs ${d.second.toLowerCase()}`);
+  g.append("line").attr("x1", d => x(share(d.secondCounts))).attr("x2", d => x(share(d.firstCounts))).attr("y1", 9).attr("y2", 9).attr("stroke", "#3b5868").attr("stroke-width", 3);
+  g.append("circle").attr("cx", d => x(share(d.secondCounts))).attr("cy", 9).attr("r", 6.5).attr("fill", "#6d8a94").on("mousemove", (e, d) => showTip(e, describe(d.second, d.secondCounts))).on("mouseleave", hideTip).append("title").text(d => describe(d.second, d.secondCounts));
+  g.append("circle").attr("cx", d => x(share(d.firstCounts))).attr("cy", 9).attr("r", 6.5).attr("fill", d => d.kind === "history" ? C.bloom : C.hit).on("mousemove", (e, d) => showTip(e, describe(d.first, d.firstCounts))).on("mouseleave", hideTip).append("title").text(d => describe(d.first, d.firstCounts));
+  g.append("text").attr("x", w - 8).attr("y", 9).attr("dy", "0.35em").attr("text-anchor", "end").attr("fill", C.muted).attr("font-size", 11.5).attr("font-family", "IBM Plex Mono, monospace").text(d => `${percent(d.firstCounts)} vs ${percent(d.secondCounts)}`);
+  label(svg, (m.l + w - m.r) / 2, h - 6, "Lake-weeks with median chlorophyll-a ≥ 12 µg/L"); }
 })();
 </script>
 <script data-goatcounter="https://pengluo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
