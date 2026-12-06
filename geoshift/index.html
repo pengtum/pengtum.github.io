@@ -363,8 +363,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 10px 20px; fl
       <div class="plate-head" style="padding-bottom:6px"><h3>Table 1 · The two parts by type<span class="sub">County corpus, random forest, state pairs</span></h3></div>
       <table class="t1" id="t1"></table>
       <div class="plate-cap">Δ<sub>x</sub> and Δ<sub>y|x</sub> in units of θ<sub>1</sub>. |r|: ratio of conditional to
-        covariate strength in units adapted from Jin et al., under squared error. Error falls: share of pairs whose error
-        is lower in the target than in the source. Types are ordered by signature. Data:
+        covariate strength in units adapted from Jin et al., under squared error. |r| ≤ 1: share of pairs in which the
+        conditional strength is at most the covariate strength, the bound of Jin et al. Error falls: share of pairs whose
+        error is lower in the target than in the source. Types are ordered by signature. Data:
         <a href="data/table1_types.csv">table1_types.csv</a></div>
     </div>
     <div class="plate" style="margin-top:18px">
@@ -584,8 +585,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 10px 20px; fl
           <li><a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a>, 5-year estimates 2018–2022</li>
           <li><a href="https://www.cdc.gov/places/">CDC PLACES</a>, 2023 and 2024 releases</li>
           <li><a href="https://www.ncei.noaa.gov/">NOAA</a> climate normals, divisional climate and <a href="https://www.ncdc.noaa.gov/stormevents/">storm events</a></li>
-          <li><a href="https://www.epa.gov/aqs">EPA air quality</a> and <a href="https://apps.nationalmap.gov/epqs/">USGS elevation</a></li>
-          <li><a href="https://www.bls.gov/cew/">BLS county employment and wages</a></li>
+          <li><a href="https://www.bls.gov/cew/">BLS Quarterly Census of Employment and Wages</a>, 2022 annual averages</li>
+          <li><a href="https://www.epa.gov/aqs">EPA Air Quality System</a>, 2022 annual concentrations by monitor</li>
+          <li><a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/VOQCHQ">MIT Election Data and Science Lab</a>, county returns of the 2020 presidential election</li>
+          <li><a href="https://apps.nationalmap.gov/epqs/">USGS elevation</a></li>
           <li><a href="https://developers.google.com/earth-engine/datasets">Google Earth Engine</a>: PRISM, TerraClimate, MODIS, Sentinel-5P, NLCD, Hansen forest change, OpenLandMap, SRTM, CSP ERGo</li>
           <li><a href="https://www.countyhealthrankings.org/">County Health Rankings</a>, 2025 analytic file</li>
         </ul>

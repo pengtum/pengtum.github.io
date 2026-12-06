@@ -329,14 +329,14 @@
   {
     const t = document.getElementById("t1");
     const hd = H("tr", null, H("thead", null, t));
-    for (const [c, r] of [["Type", 0], ["Family", 0], ["Outcomes", 1], ["Pairs", 1], ["Δx", 1], ["Δy|x", 1], ["Signature", 1], ["|r|", 1], ["Error falls", 1]])
+    for (const [c, r] of [["Type", 0], ["Family", 0], ["Outcomes", 1], ["Pairs", 1], ["Δx", 1], ["Δy|x", 1], ["Signature", 1], ["|r|", 1], ["|r| ≤ 1", 1], ["Error falls", 1]])
       H("th", { class: r ? "r" : "", scope: "col" }, hd, c);
     const tb = H("tbody", null, t);
     for (const r of D.types) {
       const tr = H("tr", null, tb);
       const td = H("td", null, tr); H("span", { class: "sw", style: `background:${SUB_COL[r.sub]}` }, td); td.append(r.label);
       H("td", null, tr, r.family);
-      for (const v of [int(r.outcomes), int(r.pairs), r.dx.toFixed(2), r.dyx.toFixed(2), r.signature + "%", r.r.toFixed(2), r.falls + "%"])
+      for (const v of [int(r.outcomes), int(r.pairs), r.dx.toFixed(2), r.dyx.toFixed(2), r.signature + "%", r.r.toFixed(2), r.bound + "%", r.falls + "%"])
         H("td", { class: "r num" }, tr, v);
     }
   }

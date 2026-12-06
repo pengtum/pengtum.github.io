@@ -1,8 +1,8 @@
-type,family,outcomes,pairs,dx,dyx,signature,r,falls
-Socioeconomic,Social,39,49240,0.33,0.44,61,0.54,27
-Hazard,Hazard,7,14686,0.34,0.79,65,0.55,27
-Other social,Social,9,11288,0.31,0.97,71,0.76,14
-Health (PLACES),Health,27,75400,0.51,2.41,82,1.45,9
-Air quality,Environment,2,1212,0.15,1.97,83,1.83,10
-Elevation,Environment,1,2112,0.22,8.49,96,5.82,8
-Climate,Environment,6,11400,0.11,19.69,98,15.7,4
+type,family,outcomes,pairs,dx,dyx,signature,r,bound,falls
+Socioeconomic,Social,39,49240,0.33,0.44,61,0.54,66,27
+Hazard,Hazard,7,14686,0.34,0.79,65,0.55,66,27
+Other social,Social,9,11288,0.31,0.97,71,0.76,61,14
+Health (PLACES),Health,27,75400,0.51,2.41,82,1.45,42,9
+Air quality,Environment,2,1212,0.15,1.97,83,1.83,40,10
+Elevation,Environment,1,2112,0.22,8.49,96,5.82,23,8
+Climate,Environment,6,11400,0.11,19.69,98,15.7,12,4

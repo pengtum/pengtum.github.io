@@ -48,33 +48,33 @@ corpus,MedianAge,Median Age,Social,Other social,0.6016914,8,1550,1.86,False
 corpus,PopulationDensity,Log Population,Social,Other social,0.7278359,3,590,2.67,False
 corpus,SingleMomPct,% Single Mother HH,Social,Other social,0.6954989,7,1340,2.09,False
 corpus,Under18Pct,% Under 18,Social,Other social,0.6107427,8,1530,2.08,False
-corpus,Voting,the percentage of people who voted for the Democratic Party,Social,Other social,0.7651883,1,528,5.01,False
+corpus,Voting,"Democratic share of the two-party vote, 2020 presidential election",Social,Other social,0.7651883,1,528,5.01,False
 corpus,WhitePct,% White,Social,Other social,0.7074762,7,1340,2.88,False
-corpus,AgForestFish_employment,"Agriculture, forestry, fishing, hunting: employment",Social,Socioeconomic,0.672387,5,950,2.67,False
-corpus,AgForestFish_wage,"Agriculture, forestry, fishing, hunting: average annual pay",Social,Socioeconomic,0.59785,4,760,1.74,False
+corpus,AgForestFish_employment,Natural resources and mining: private employment,Social,Socioeconomic,0.672387,5,950,2.67,False
+corpus,AgForestFish_wage,Natural resources and mining: private average annual pay,Social,Socioeconomic,0.59785,4,760,1.74,False
 corpus,AnnualEmployment,Annual Employment,Social,Socioeconomic,0.5435981,1,190,0.71,False
 corpus,AvgAnnualPay,Avg Annual Pay,Social,Socioeconomic,0.5301802,1,190,1.77,False
 corpus,BachelorRate,% Bachelor's Degree,Social,Socioeconomic,0.5637315,7,1350,2.03,False
 corpus,ChildPoverty,Child Poverty Rate,Social,Socioeconomic,0.4928191,1,190,1.12,False
-corpus,Construction_employment,Construction: employment,Social,Socioeconomic,0.5462046,5,950,0.73,False
-corpus,Construction_wage,Construction: average annual pay,Social,Socioeconomic,0.5522524,4,760,1.62,False
+corpus,Construction_employment,Financial activities: private employment,Social,Socioeconomic,0.5462046,5,950,0.73,False
+corpus,Construction_wage,Financial activities: private average annual pay,Social,Socioeconomic,0.5522524,4,760,1.62,False
 corpus,DoctoratePct,% Doctorate,Social,Socioeconomic,0.5223041,8,1530,1.8,False
 corpus,GiniIndex,Gini Index,Social,Socioeconomic,0.5324016,10,1910,1.36,False
 corpus,HSRate,% HS Diploma,Social,Socioeconomic,0.6860283,8,1530,2,False
 corpus,HomeValue,Median Home Value,Social,Socioeconomic,0.7967928,9,1740,3.78,False
 corpus,LaborForceRate,Labor Force Rate,Social,Socioeconomic,0.7079088,8,1530,2.53,False
 corpus,LessHSPct,% Less than HS,Social,Socioeconomic,0.650043,8,1530,2.11,False
-corpus,Manufacturing31_employment,Manufacturing (NAICS 31): employment,Social,Socioeconomic,0.5821527,4,760,1,False
-corpus,Manufacturing31_wage,Manufacturing (NAICS 31): average annual pay,Social,Socioeconomic,0.5872682,4,760,1.47,False
-corpus,Manufacturing32_employment,Manufacturing (NAICS 32): employment,Social,Socioeconomic,0.5660719,5,950,0.81,False
-corpus,Manufacturing32_wage,Manufacturing (NAICS 32): average annual pay,Social,Socioeconomic,0.5940479,4,760,1.47,False
+corpus,Manufacturing31_employment,Professional and business services: private employment,Social,Socioeconomic,0.5821527,4,760,1,False
+corpus,Manufacturing31_wage,Professional and business services: private average annual pay,Social,Socioeconomic,0.5872682,4,760,1.47,False
+corpus,Manufacturing32_employment,Education and health services: private employment,Social,Socioeconomic,0.5660719,5,950,0.81,False
+corpus,Manufacturing32_wage,Education and health services: private average annual pay,Social,Socioeconomic,0.5940479,4,760,1.47,False
 corpus,MeanCommute,Mean Commute,Social,Socioeconomic,0.7023611,9,1800,1.95,False
 corpus,MedianIncome,Median HH Income,Social,Socioeconomic,0.6475481,7,1350,2.41,False
 corpus,MedianRent,Median Gross Rent,Social,Socioeconomic,0.7350239,9,1720,2.78,False
 corpus,MedianRooms,Median Rooms,Social,Socioeconomic,0.6623235,8,1530,2.26,False
 corpus,MedianYearBuilt,Median Year Built,Social,Socioeconomic,0.7968414,9,1720,2.95,False
-corpus,Mining_employment,"Mining, quarrying, oil and gas: employment",Social,Socioeconomic,0.5598856,5,950,0.72,False
-corpus,Mining_wage,"Mining, quarrying, oil and gas: average annual pay",Social,Socioeconomic,0.5231706,4,760,1.45,False
+corpus,Mining_employment,"Trade, transportation and utilities: private employment",Social,Socioeconomic,0.5598856,5,950,0.72,False
+corpus,Mining_wage,"Trade, transportation and utilities: private average annual pay",Social,Socioeconomic,0.5231706,4,760,1.45,False
 corpus,NoHealthInsurance,% Uninsured,Social,Socioeconomic,0.495379,1,190,1.46,False
 corpus,OwnershipRate,Ownership Rate,Social,Socioeconomic,0.5788323,16,3080,1.61,False
 corpus,PerCapitaIncome,Per Capita Income,Social,Socioeconomic,0.6453603,9,1720,2.68,False
@@ -85,36 +85,36 @@ corpus,RetireIncomePct,% Retirement Income,Social,Socioeconomic,0.6400135,8,1530
 corpus,SSIncomePct,% Social Security,Social,Socioeconomic,0.6389519,8,1530,2.2,False
 corpus,TransitShare,% Public Transit,Social,Socioeconomic,0.6358018,12,2300,2.28,False
 corpus,UnemploymentRate,Unemployment Rate,Social,Socioeconomic,0.6123635,10,1930,1.65,False
-corpus,Utilities_employment,Utilities: employment,Social,Socioeconomic,0.6224446,4,760,2.01,False
-corpus,Utilities_wage,Utilities: average annual pay,Social,Socioeconomic,0.5598825,4,760,1.52,False
+corpus,Utilities_employment,Information: private employment,Social,Socioeconomic,0.6224446,4,760,2.01,False
+corpus,Utilities_wage,Information: private average annual pay,Social,Socioeconomic,0.5598825,4,760,1.52,False
 corpus,VacancyRate,Vacancy Rate,Social,Socioeconomic,0.6080092,9,1720,1.96,False
 corpus,WFHShare,% Work From Home,Social,Socioeconomic,0.6377181,7,1330,2.15,False
 corpus,Elevation,Elevation,Environment,Elevation,0.9593706,11,2112,10,False
-gee,AOD,Aerosol optical depth at 550 nm (MODIS MAIAC),Environment,Air,0.9314154,9,1800,10.1,False
-gee,AerosolIndex,UV absorbing aerosol index (Sentinel-5P),Environment,Air,0.9704785,9,1800,19.3,False
-gee,COCol,CO column (Sentinel-5P),Environment,Air,0.9743103,9,1800,27.6,False
-gee,HCHOTrop,Tropospheric formaldehyde column (Sentinel-5P),Environment,Air,0.996081,9,1800,17.9,False
-gee,NO2Trop,Tropospheric NO2 column (Sentinel-5P),Environment,Air,0.9881494,9,1800,8.99,False
-gee,O3Col,O3 column (Sentinel-5P),Environment,Air,0.9898208,9,1800,53.1,False
-gee,SO2Col,SO2 column (Sentinel-5P),Environment,Air,0.9906045,9,1800,9.49,False
-gee,AETTerra,Actual evapotranspiration,Environment,Climate,0.9880203,8,1600,49.1,False
-gee,CWDTerra,Climatic water deficit,Environment,Climate,0.971943,8,1600,12.5,False
-gee,DewpointPRISM,Mean dew point temperature,Environment,Climate,0.9835958,8,1600,43,False
-gee,LSTDay,Daytime land surface temperature,Environment,Climate,0.9693626,8,1600,25.1,False
-gee,LSTNight,Night-time land surface temperature,Environment,Climate,0.9800574,8,1600,33.7,False
-gee,PDSITerra,Palmer drought severity index,Environment,Climate,0.9608477,8,1600,13.3,False
-gee,PETTerra,Reference evapotranspiration,Environment,Climate,0.9733969,8,1600,28.9,False
-gee,PrecipPRISM,Annual precipitation,Environment,Climate,0.9833888,8,1600,32.5,False
-gee,PseasonPRISM,Precipitation seasonality: CV of the 12 monthly means,Environment,Climate,0.9595917,8,1600,13.1,False
-gee,RunoffTerra,Runoff,Environment,Climate,0.9628219,8,1600,14.5,False
-gee,SWETerra,Snow water equivalent,Environment,Climate,0.9622279,8,1403,19.4,False
-gee,SoilMoistTerra,Soil moisture (water balance model),Environment,Climate,0.9404255,8,1600,10.2,False
-gee,SradTerra,Downward shortwave radiation at the surface,Environment,Climate,0.9868183,8,1600,46.1,False
-gee,TmeanPRISM,Mean air temperature,Environment,Climate,0.9809572,8,1600,30.2,False
-gee,TrangePRISM,Mean daily temperature range (tmax - tmin),Environment,Climate,0.8983753,8,1600,7.72,False
-gee,TseasonPRISM,Temperature seasonality: SD of the 12 monthly means,Environment,Climate,0.9808511,8,1600,27.8,False
-gee,VPDmaxPRISM,Mean daily maximum vapour pressure deficit,Environment,Climate,0.968645,8,1600,16.7,False
-gee,WindTerra,Wind speed at 10 m,Environment,Climate,0.9181545,8,1600,7.04,False
+gee,AOD,Aerosol optical depth at 550 nm (MODIS MAIAC),Environment,Atmosphere,0.9314154,9,1800,10.1,False
+gee,AerosolIndex,UV absorbing aerosol index (Sentinel-5P),Environment,Atmosphere,0.9704785,9,1800,19.3,False
+gee,COCol,CO column (Sentinel-5P),Environment,Atmosphere,0.9743103,9,1800,27.6,False
+gee,HCHOTrop,Tropospheric formaldehyde column (Sentinel-5P),Environment,Atmosphere,0.996081,9,1800,17.9,False
+gee,NO2Trop,Tropospheric NO2 column (Sentinel-5P),Environment,Atmosphere,0.9881494,9,1800,8.99,False
+gee,O3Col,O3 column (Sentinel-5P),Environment,Atmosphere,0.9898208,9,1800,53.1,False
+gee,SO2Col,SO2 column (Sentinel-5P),Environment,Atmosphere,0.9906045,9,1800,9.49,False
+gee,AETTerra,Actual evapotranspiration,Environment,Climate and water,0.9880203,8,1600,49.1,False
+gee,CWDTerra,Climatic water deficit,Environment,Climate and water,0.971943,8,1600,12.5,False
+gee,DewpointPRISM,Mean dew point temperature,Environment,Climate and water,0.9835958,8,1600,43,False
+gee,LSTDay,Daytime land surface temperature,Environment,Climate and water,0.9693626,8,1600,25.1,False
+gee,LSTNight,Night-time land surface temperature,Environment,Climate and water,0.9800574,8,1600,33.7,False
+gee,PDSITerra,Palmer drought severity index,Environment,Climate and water,0.9608477,8,1600,13.3,False
+gee,PETTerra,Reference evapotranspiration,Environment,Climate and water,0.9733969,8,1600,28.9,False
+gee,PrecipPRISM,Annual precipitation,Environment,Climate and water,0.9833888,8,1600,32.5,False
+gee,PseasonPRISM,Precipitation seasonality: CV of the 12 monthly means,Environment,Climate and water,0.9595917,8,1600,13.1,False
+gee,RunoffTerra,Runoff,Environment,Climate and water,0.9628219,8,1600,14.5,False
+gee,SWETerra,Snow water equivalent,Environment,Climate and water,0.9622279,8,1403,19.4,False
+gee,SoilMoistTerra,Soil moisture (water balance model),Environment,Climate and water,0.9404255,8,1600,10.2,False
+gee,SradTerra,Downward shortwave radiation at the surface,Environment,Climate and water,0.9868183,8,1600,46.1,False
+gee,TmeanPRISM,Mean air temperature,Environment,Climate and water,0.9809572,8,1600,30.2,False
+gee,TrangePRISM,Mean daily temperature range (tmax - tmin),Environment,Climate and water,0.8983753,8,1600,7.72,False
+gee,TseasonPRISM,Temperature seasonality: SD of the 12 monthly means,Environment,Climate and water,0.9808511,8,1600,27.8,False
+gee,VPDmaxPRISM,Mean daily maximum vapour pressure deficit,Environment,Climate and water,0.968645,8,1600,16.7,False
+gee,WindTerra,Wind speed at 10 m,Environment,Climate and water,0.9181545,8,1600,7.04,False
 gee,CropFrac,Cultivated crops (NLCD 82),Environment,Land cover,0.709666,8,1600,3.41,False
 gee,DevelopedFrac,Developed land (NLCD 21-24),Environment,Land cover,0.5708786,8,1600,3.08,False
 gee,ForestFrac,Forest (NLCD 41-43),Environment,Land cover,0.8287634,8,1600,5.33,False
